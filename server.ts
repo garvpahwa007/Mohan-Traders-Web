@@ -68,24 +68,117 @@ function sanitizeHeaderValue(value: string): string {
   return value.replaceAll(/[\r\n]+/g, ' ').trim();
 }
 
-function getClientIp(req: Request): string {
-  const forwardedFor = req.headers['x-forwarded-for'];
-  if (typeof forwardedFor === 'string' && forwardedFor.trim().length > 0) {
-    return forwardedFor.split(',')[0]?.trim() || req.ip || 'unknown';
+// Production mode: `npm start` passes --production, or NODE_ENV=production is set.
+function isProductionMode(): boolean {
+  return (
+    process.env.NODE_ENV === 'production' || process.argv.includes('--production')
+  );
+}
+
+// Express resolves req.ip using the trust proxy setting. Only trust forwarding
+// headers when TRUST_PROXY is explicitly configured for the deployment.
+// Accepts: unset/false (default, no proxy), a hop count (e.g. 1), or an
+// Express trust value such as "loopback" or a comma-separated IP/CIDR list.
+// "true" is rejected because it would let any client spoof its IP.
+function getTrustProxySetting(): boolean | number | string {
+  const raw = process.env.TRUST_PROXY?.trim() ?? '';
+  if (raw === '' || raw.toLowerCase() === 'false' || raw === '0') return false;
+  if (raw.toLowerCase() === 'true') {
+    throw new Error(
+      'TRUST_PROXY=true is not allowed because it lets any client spoof its IP address. Use a hop count such as TRUST_PROXY=1.'
+    );
   }
+  if (/^\d+$/.test(raw)) return Number(raw);
+  return raw;
+}
+
+function getClientIp(req: Request): string {
   return req.ip || 'unknown';
 }
 
-function resolveBaseUrl(req: Request): string {
-  const envSite = normalizeBaseUrl(process.env.SITE_URL);
-  if (envSite) return envSite;
+// Public origin used for canonical URLs, sitemap, robots.txt and /api/config.
+// Never derived from request headers, so a spoofed Host cannot change SEO output.
+function getPublicBaseUrl(): string {
+  const configured = normalizeBaseUrl(process.env.SITE_URL);
+  if (configured) return configured;
+  return `http://localhost:${Number(process.env.PORT || 3000)}`;
+}
 
-  const envApp = normalizeBaseUrl(process.env.APP_URL);
-  if (envApp) return envApp;
+// Validates SITE_URL strictly in production. Returns an error message or null.
+function validateSiteUrlForProduction(raw: string | undefined): string | null {
+  const value = raw?.trim() ?? '';
+  if (!value) {
+    return 'SITE_URL is required in production (for example https://www.example.com).';
+  }
+  let parsed: URL;
+  try {
+    parsed = new URL(value);
+  } catch {
+    return `SITE_URL is not a valid URL: "${value}".`;
+  }
+  if (parsed.protocol !== 'https:') {
+    return 'SITE_URL must start with https:// in production.';
+  }
+  if (parsed.pathname !== '/' || parsed.search || parsed.hash) {
+    return 'SITE_URL must be the bare site origin with no path, query, or hash (for example https://www.example.com).';
+  }
+  if (parsed.username || parsed.password) {
+    return 'SITE_URL must not contain credentials.';
+  }
+  if (['localhost', '127.0.0.1', '[::1]'].includes(parsed.hostname)) {
+    return 'SITE_URL must be the public domain in production, not localhost.';
+  }
+  return null;
+}
 
-  const proto = req.protocol === 'https' ? 'https' : 'http';
-  const host = req.get('host') || 'localhost:3000';
-  return normalizeBaseUrl(`${proto}://${host}`) || 'http://localhost:3000';
+// Startup validation. Fatal problems exit; missing optional services only warn.
+function validateStartupEnvironment(distPath: string): void {
+  if (!isProductionMode()) {
+    if (!process.env.SITE_URL?.trim()) {
+      console.warn(
+        '[Startup] SITE_URL is not set. Using http://localhost for canonical URLs and the sitemap (development only).'
+      );
+    }
+    return;
+  }
+
+  const fatal: string[] = [];
+
+  const siteUrlError = validateSiteUrlForProduction(process.env.SITE_URL);
+  if (siteUrlError) fatal.push(siteUrlError);
+
+  if (!fs.existsSync(path.join(distPath, 'index.html'))) {
+    fatal.push(
+      'Production build output not found at dist/index.html. Run "npm run build" before "npm start".'
+    );
+  }
+
+  if (fatal.length > 0) {
+    for (const message of fatal) {
+      console.error(`[Startup] ${message}`);
+    }
+    process.exit(1);
+  }
+
+  if (!isEmailProviderConfigured()) {
+    console.warn(
+      '[Startup] No email provider configured (RESEND_API_KEY or SMTP_*). Enquiry submissions will return 503 until one is set.'
+    );
+  }
+  const hasTurnstileSiteKey = Boolean(getTurnstileSiteKey());
+  const hasTurnstileSecret = Boolean(process.env.TURNSTILE_SECRET_KEY?.trim());
+  if (hasTurnstileSiteKey !== hasTurnstileSecret) {
+    console.warn(
+      '[Startup] Turnstile is only partly configured. Set both TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY to enable spam protection.'
+    );
+  }
+  const usingResend = Boolean(process.env.RESEND_API_KEY?.trim());
+  const hasFromEmail = Boolean(process.env.ENQUIRY_FROM_EMAIL?.trim());
+  if (usingResend && !hasFromEmail) {
+    console.warn(
+      '[Startup] ENQUIRY_FROM_EMAIL is not set. Resend delivery will return 503 until a verified sender address is set.'
+    );
+  }
 }
 
 function getTurnstileSiteKey(): string | null {
@@ -317,12 +410,23 @@ function buildSubmissionFingerprint(
 }
 
 async function createServer() {
+  if (process.argv.includes('--production')) {
+    process.env.NODE_ENV = 'production';
+  }
   const app = express();
-  const isProd = process.env.NODE_ENV === 'production';
+  const isProd = isProductionMode();
   const port = Number(process.env.PORT || 3000);
   const publicDir = path.resolve(__dirname, 'public');
+  const distPath = path.resolve(__dirname, 'dist');
 
-  app.set('trust proxy', 1);
+  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    console.error(`[Startup] PORT must be a number between 1 and 65535 (got "${process.env.PORT}").`);
+    process.exit(1);
+  }
+
+  validateStartupEnvironment(distPath);
+
+  app.set('trust proxy', getTrustProxySetting());
   app.use(express.json({ limit: '64kb' }));
 
   app.use((_req, res, next) => {
@@ -331,9 +435,9 @@ async function createServer() {
     next();
   });
 
-  // Dynamic robots.txt using configured SITE_URL (or APP_URL / request host)
-  app.get('/robots.txt', (req: Request, res: Response) => {
-    const baseUrl = resolveBaseUrl(req);
+  // Dynamic robots.txt using the configured SITE_URL
+  app.get('/robots.txt', (_req: Request, res: Response) => {
+    const baseUrl = getPublicBaseUrl();
     const body = [
       'User-agent: *',
       'Allow: /',
@@ -349,8 +453,8 @@ async function createServer() {
   });
 
   // Dynamic XML sitemap listing all crawlable public routes
-  app.get('/sitemap.xml', (req: Request, res: Response) => {
-    const baseUrl = resolveBaseUrl(req);
+  app.get('/sitemap.xml', (_req: Request, res: Response) => {
+    const baseUrl = getPublicBaseUrl();
     const lastmod = new Date().toISOString().split('T')[0];
 
     const entries = SITEMAP_PATHS.map((routePath) => {
@@ -380,7 +484,7 @@ async function createServer() {
   });
 
   // Public non-secret runtime configuration for client spam protection, SEO origin & GA4
-  app.get('/api/config', (req: Request, res: Response) => {
+  app.get('/api/config', (_req: Request, res: Response) => {
     const turnstileSecretConfigured = Boolean(
       process.env.TURNSTILE_SECRET_KEY?.trim()
     );
@@ -389,7 +493,7 @@ async function createServer() {
       turnstileSiteKey: getTurnstileSiteKey(),
       turnstileRequired: turnstileSecretConfigured,
       emailConfigured: isEmailProviderConfigured(),
-      siteUrl: resolveBaseUrl(req),
+      siteUrl: getPublicBaseUrl(),
       ga4MeasurementId: getGa4MeasurementId(),
     });
   });
@@ -631,7 +735,7 @@ async function createServer() {
         const transformed = await vite.transformIndexHtml(req.originalUrl, rawTemplate);
         const { html, statusCode } = injectRouteSeo(
           transformed,
-          resolveBaseUrl(req),
+          getPublicBaseUrl(),
           req.path
         );
         res.status(statusCode).set({ 'Content-Type': 'text/html; charset=utf-8' }).send(html);
@@ -641,7 +745,6 @@ async function createServer() {
       }
     });
   } else {
-    const distPath = path.resolve(__dirname, 'dist');
     const indexPath = path.join(distPath, 'index.html');
     const cachedTemplate =
       fs.existsSync(indexPath) && indexPath.startsWith(distPath + path.sep)
@@ -675,7 +778,7 @@ async function createServer() {
         }
         const { html, statusCode } = injectRouteSeo(
           cachedTemplate,
-          resolveBaseUrl(req),
+          getPublicBaseUrl(),
           req.path
         );
         res
@@ -687,7 +790,9 @@ async function createServer() {
   }
 
   app.listen(port, '0.0.0.0', () => {
-    console.log(`Mohan Traders server listening on port ${port}`);
+    console.log(
+      `Mohan Traders server listening on port ${port} (${isProd ? 'production' : 'development'} mode)`
+    );
   });
 }
 
