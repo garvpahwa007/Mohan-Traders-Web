@@ -1,0 +1,154 @@
+@import "tailwindcss";
+
+@theme {
+  --color-forest: #103D30;
+  --color-forest-dark: #092A21;
+  --color-forest-natural: #2B654D;
+  --color-gold: #C5A46D;
+  --color-gold-light: #D8BE91;
+  --color-gold-text: #8A6A36;
+  --color-ivory: #F7F7F3;
+  --color-charcoal: #1E2723;
+  --color-muted: #5C6661;
+  --color-border: #DCE2DD;
+  --color-input-border: #C8D1CA;
+
+  --font-heading: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "Public Sans", system-ui, -apple-system, sans-serif;
+  --font-serif-accent: "Playfair Display", Georgia, serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    color: #1E2723;
+    background-color: #FFFFFF;
+    font-family: var(--font-sans);
+    overflow-x: clip;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    font-size: 16px;
+    line-height: 1.65;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: rgba(16, 61, 48, 0.08);
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  /* On phones, keep focused fields clear of the bottom contact bar. */
+  @media (max-width: 767px) {
+    html {
+      scroll-padding-bottom: calc(3.5rem + env(safe-area-inset-bottom));
+    }
+  }
+
+  /* Anchor targets stay visible below the sticky header. */
+  :where([id]) {
+    scroll-margin-top: 96px;
+  }
+}
+
+.heading-hero {
+  font-size: clamp(1.85rem, 4.2vw, 3.75rem);
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.heading-section {
+  font-size: clamp(1.6rem, 2.75vw, 2.5rem);
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.heading-card {
+  font-size: clamp(1.1875rem, 1.4vw, 1.375rem);
+  line-height: 1.28;
+  letter-spacing: -0.015em;
+}
+
+.eyebrow {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.section-pad {
+  padding-top: 4rem;
+  padding-bottom: 4rem;
+}
+
+@media (min-width: 768px) {
+  .section-pad {
+    padding-top: 5rem;
+    padding-bottom: 5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .section-pad {
+    padding-top: 6rem;
+    padding-bottom: 6rem;
+  }
+}
+
+.container-site {
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+@layer components {
+  .btn-motion {
+    transition:
+      background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .btn-motion:active {
+    transform: scale(0.98);
+  }
+}
+
+@keyframes heroZoomSubtle {
+  0% {
+    transform: scale(1.04);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-hero-bg {
+  animation: heroZoomSubtle 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-hero-bg {
+    animation: none;
+    transform: scale(1);
+  }
+
+  .btn-motion:active {
+    transform: none;
+  }
+}
