@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { MapPin, Mail, Phone, X } from 'lucide-react';
-import { BUSINESS_INFO, NAV_LINKS } from '@/config/siteContent';
-import { buildWhatsAppUrl } from '@/lib/validation';
+import { NAV_LINKS } from '@/config/siteContent';
+import { BUSINESS } from '@shared/business';
+import { buildWhatsAppUrl } from '@shared/business';
 import { trackEvent } from '@/lib/analytics';
 import { BrandLogo } from './BrandLogo';
 
@@ -100,28 +101,28 @@ export function Header() {
         <div className="container-site px-5 sm:px-6 lg:px-8 h-9 flex items-center justify-between gap-4">
           <div className="flex items-center gap-1.5 whitespace-nowrap">
             <MapPin className="w-3.5 h-3.5 text-gold shrink-0" strokeWidth={1.75} aria-hidden="true" />
-            <span>{BUSINESS_INFO.address.short}</span>
+            <span>{BUSINESS.address.short}</span>
           </div>
 
           <div className="flex items-center gap-4 shrink-0">
             <a
-              href={BUSINESS_INFO.contact.emailHref}
+              href={BUSINESS.contact.emailHref}
               onClick={() => trackEvent('email_click', { placement: 'header_bar' })}
               className="inline-flex items-center gap-1.5 hover:text-white transition-colors whitespace-nowrap"
             >
               <Mail className="w-3.5 h-3.5 text-gold shrink-0" strokeWidth={1.75} aria-hidden="true" />
-              <span>{BUSINESS_INFO.contact.email}</span>
+              <span>{BUSINESS.contact.email}</span>
             </a>
             <span className="text-white/25" aria-hidden="true">|</span>
             <a
-              href={BUSINESS_INFO.contact.primaryPhoneHref}
+              href={BUSINESS.contact.primaryPhoneHref}
               onClick={() =>
                 trackEvent('phone_click', { placement: 'header_bar', line: 'primary' })
               }
               className="inline-flex items-center gap-1.5 font-medium text-white hover:text-gold transition-colors whitespace-nowrap tabular-nums"
             >
               <Phone className="w-3.5 h-3.5 text-gold shrink-0" strokeWidth={1.75} aria-hidden="true" />
-              <span>{BUSINESS_INFO.contact.primaryPhoneDisplay}</span>
+              <span>{BUSINESS.contact.primaryPhoneDisplay}</span>
             </a>
           </div>
         </div>
@@ -304,14 +305,14 @@ export function Header() {
                 style={{ paddingBottom: 'calc(1.25rem + env(safe-area-inset-bottom))' }}
               >
                 <a
-                  href={BUSINESS_INFO.contact.primaryPhoneHref}
+                  href={BUSINESS.contact.primaryPhoneHref}
                   onClick={() =>
                     trackEvent('phone_click', { placement: 'mobile_drawer', line: 'primary' })
                   }
                   className="btn-motion w-full min-h-[48px] inline-flex items-center justify-center gap-2 rounded-[3px] bg-forest px-4 py-3 text-[15px] font-semibold text-white whitespace-nowrap tabular-nums"
                 >
                   <Phone className="w-4 h-4 text-gold shrink-0" />
-                  <span>{BUSINESS_INFO.contact.primaryPhoneDisplay}</span>
+                  <span>{BUSINESS.contact.primaryPhoneDisplay}</span>
                 </a>
                 <a
                   href={buildWhatsAppUrl()}

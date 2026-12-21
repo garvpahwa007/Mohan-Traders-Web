@@ -1,11 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
-import {
-  HOME_SERVICES,
-  INDUSTRIES_SERVED,
-  MEDIA_ASSETS,
-  WHY_CHOOSE_BENEFITS,
-} from '@/config/siteContent';
+import { HOME_SERVICES, INDUSTRIES_SERVED, MEDIA_ASSETS, WHY_CHOOSE_BENEFITS } from '@/config/siteContent';
 import { CommercialImage } from '@/components/CommercialImage';
 import { FadeUp, ImageReveal } from '@/components/MotionPrimitives';
 import { HomeHero } from '@/components/HomeHero';

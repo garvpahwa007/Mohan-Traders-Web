@@ -1,6 +1,5 @@
 import crypto from 'node:crypto';
 import type { NextFunction, Request, RequestHandler, Response } from 'express';
-import { z } from 'zod';
 import {
   checkRateLimit,
   markSubmissionAccepted,
@@ -16,40 +15,16 @@ import {
 } from './emailProvider.ts';
 import { getTurnstileStatus, verifyTurnstileToken } from './turnstile.ts';
 import { buildEnquiryEmail, generateEnquiryReference } from './enquiryEmail.ts';
+import { enquirySchema, type EnquiryData } from '../shared/enquiry.ts';
+import { BUSINESS } from '../shared/business.ts';
 
-export const ENQUIRY_TYPES = [
-  'Wholesale Sugar Purchase',
-  'Bulk Sugar Requirement',
-  'Industrial Sugar Supply',
-  'Institutional Procurement',
-  'Sugar Mill / Supplier Enquiry',
-  'Other Business Enquiry',
-] as const;
-
-export const enquirySchema = z.object({
-  fullName: z.string().trim().min(2).max(100),
-  companyName: z.string().trim().min(2).max(150),
-  mobileNumber: z
-    .string()
-    .trim()
-    .regex(/^[+]?[\d\s()-]{8,18}$/),
-  email: z.string().trim().email().max(150).optional().or(z.literal('')),
-  enquiryType: z.enum(ENQUIRY_TYPES),
-  quantityMt: z.string().trim().max(40).optional().or(z.literal('')),
-  deliveryLocation: z.string().trim().max(120).optional().or(z.literal('')),
-  message: z.string().trim().max(1500).optional().or(z.literal('')),
-  privacyAccepted: z.boolean().refine((val) => val === true),
-  turnstileToken: z.string().trim().max(4096).optional().or(z.literal('')),
-});
-
-export type EnquiryData = z.infer<typeof enquirySchema>;
+export type { EnquiryData };
 
 // Generic wording for spam-protection rejections. It must not reveal which check failed.
-const GENERIC_REJECTION =
-  'We could not process this enquiry. Please check the form and try again, or call +91 9050150350.';
-const CONTACT_FALLBACK = 'Please call +91 9050150350 or message us on WhatsApp.';
-const NOT_CONFIGURED =
-  'Online enquiry submission is temporarily unavailable. Please contact us directly on +91 9050150350, WhatsApp, or mohantraderskarnal@gmail.com.';
+const PHONE = BUSINESS.contact.primaryPhoneDisplay;
+const GENERIC_REJECTION = `We could not process this enquiry. Please check the form and try again, or call ${PHONE}.`;
+const CONTACT_FALLBACK = `Please call ${PHONE} or message us on WhatsApp.`;
+const NOT_CONFIGURED = `Online enquiry submission is temporarily unavailable. Please contact us directly on ${PHONE}, WhatsApp, or ${BUSINESS.contact.email}.`;
 
 export interface EnquiryLogger {
   info(message: string): void;
@@ -129,7 +104,7 @@ export function createEnquiryHandler(options: EnquiryOptions): RequestHandler {
         res.setHeader('Retry-After', String(rate.retryAfterSeconds));
         res.status(429).json({
           error:
-            'Too many enquiry submissions from this network. Please wait a few minutes or call +91 9050150350.',
+            `Too many enquiry submissions from this network. Please wait a few minutes or call ${PHONE}.`,
         });
         return;
       }
@@ -197,7 +172,7 @@ export function createEnquiryHandler(options: EnquiryOptions): RequestHandler {
           reservation.status === 'in-flight'
             ? 'This enquiry is already being sent. Please wait a moment.'
             : reservation.status === 'accepted'
-              ? 'This exact enquiry was already submitted a moment ago. Our trading desk will respond shortly, or call +91 9050150350 for urgent requirements.'
+              ? `This exact enquiry was already submitted a moment ago. Our trading desk will respond shortly, or call ${PHONE} for urgent requirements.`
               : `We could not confirm that an earlier enquiry with these details was delivered. ${CONTACT_FALLBACK} Please check before sending it again.`;
         res.status(409).json({ error: message });
         return;
@@ -261,7 +236,7 @@ export function createEnquiryHandler(options: EnquiryOptions): RequestHandler {
       if (!res.headersSent) {
         res.status(500).json({
           error:
-            'An unexpected error occurred while sending your enquiry. Please try again or reach us on +91 9050150350.',
+            `An unexpected error occurred while sending your enquiry. Please try again or reach us on ${PHONE}.`,
         });
       }
     }
@@ -301,7 +276,7 @@ export function jsonErrorHandler(
   if (status === 500) {
     console.error('[API] Unexpected error.', e.message ?? '');
     res.status(500).json({
-      error: 'Unexpected server error. Please try again or call +91 9050150350.',
+      error: `Unexpected server error. Please try again or call ${PHONE}.`,
     });
     return;
   }

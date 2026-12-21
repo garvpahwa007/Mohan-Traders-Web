@@ -1,9 +1,12 @@
 import nodemailer from 'nodemailer';
 import { Resend } from 'resend';
 
+import { BUSINESS } from '../shared/business.ts';
+
 export type Env = Record<string, string | undefined>;
 
-export const DEFAULT_ENQUIRY_RECIPIENT = 'mohantraderskarnal@gmail.com';
+/** Default recipient for enquiry emails: the public business email. Override with the server env setting. */
+export const DEFAULT_ENQUIRY_RECIPIENT = BUSINESS.contact.email;
 
 // Upper bound for one provider call. Keeps the customer's request from hanging.
 export const EMAIL_SEND_TIMEOUT_MS = 15_000;

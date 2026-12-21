@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
-import { MEDIA_ASSETS, type EnquiryType } from '@/config/siteContent';
+import { MEDIA_ASSETS } from '@/config/siteContent';
+import { EnquiryType } from '@shared/enquiry';
 import { InnerPageHero } from '@/components/InnerPageHero';
 import { CommercialImage } from '@/components/CommercialImage';
 import { FadeUp, ImageReveal } from '@/components/MotionPrimitives';

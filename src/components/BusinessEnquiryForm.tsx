@@ -1,10 +1,12 @@
 import { useCallback, useRef, useState } from 'react';
+import { postEnquiry } from '@/lib/enquirySubmit';
+import { enquiryFormSchema, type EnquiryFormValues } from '@shared/enquiry';
 import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Loader2, AlertCircle } from 'lucide-react';
-import { ENQUIRY_TYPES } from '@/config/siteContent';
-import { type EnquiryFormValues, enquirySchema } from '@/lib/validation';
+import { ENQUIRY_TYPES } from '@shared/enquiry';
+import { BUSINESS } from '@shared/business';
 import { TurnstileWidget, usePublicEnquiryConfig } from './TurnstileWidget';
 import { trackEvent } from '@/lib/analytics';
 
@@ -26,7 +28,7 @@ export function BusinessEnquiryForm() {
     reset,
     formState: { errors, isSubmitting },
   } = useForm<EnquiryFormValues>({
-    resolver: zodResolver(enquirySchema),
+    resolver: zodResolver(enquiryFormSchema),
     defaultValues: {
       fullName: '',
       companyName: '',
@@ -55,21 +57,13 @@ export function BusinessEnquiryForm() {
 
     submittingRef.current = true;
     try {
-      const response = await fetch('/api/enquiry', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          ...values,
-          turnstileToken,
-        }),
+      const outcome = await postEnquiry(values, turnstileToken, {
+        fallbackMessage: `Unable to submit enquiry. Please try again or call ${BUSINESS.contact.primaryPhoneDisplay}.`,
+        networkMessage:
+          'Network error while submitting your enquiry. Please try again or contact us directly.',
       });
-
-      const payload = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        setServerError(
-          payload.error ||
-            'Unable to submit enquiry. Please try again or call +91 9050150350.'
-        );
+      if (!outcome.ok) {
+        setServerError(outcome.message);
         if (turnstileSiteKey) {
           setTurnstileResetSignal((n) => n + 1);
         }

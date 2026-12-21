@@ -1,15 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { postEnquiry } from '@/lib/enquirySubmit';
+import { enquiryFormSchema, type EnquiryFormValues } from '@shared/enquiry';
 import { Link, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { X, Loader2, AlertCircle } from 'lucide-react';
-import { ENQUIRY_TYPES } from '@/config/siteContent';
-import {
-  buildWhatsAppUrl,
-  type EnquiryFormValues,
-  enquirySchema,
-} from '@/lib/validation';
+import { ENQUIRY_TYPES } from '@shared/enquiry';
+import { BUSINESS, buildWhatsAppUrl } from '@shared/business';
 import { useEnquiryModal } from './EnquiryModalContext';
 import { TurnstileWidget, usePublicEnquiryConfig } from './TurnstileWidget';
 import { WhatsAppIcon } from './WhatsAppWidget';
@@ -40,7 +38,7 @@ export function EnquiryModal() {
     reset,
     formState: { errors, isSubmitting },
   } = useForm<EnquiryFormValues>({
-    resolver: zodResolver(enquirySchema),
+    resolver: zodResolver(enquiryFormSchema),
     defaultValues: {
       fullName: '',
       companyName: '',
@@ -105,6 +103,15 @@ export function EnquiryModal() {
         const first = focusables[0];
         const last = focusables[focusables.length - 1];
 
+        // Focus starts on the dialog heading, which is not in the focusable
+        // list. Pull focus back into the dialog from there so Shift+Tab
+        // cannot escape to the page behind it.
+        if (!focusables.includes(document.activeElement as HTMLElement)) {
+          e.preventDefault();
+          (e.shiftKey ? last : first).focus();
+          return;
+        }
+
         if (e.shiftKey && document.activeElement === first) {
           e.preventDefault();
           last.focus();
@@ -139,21 +146,13 @@ export function EnquiryModal() {
 
     submittingRef.current = true;
     try {
-      const response = await fetch('/api/enquiry', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          ...values,
-          turnstileToken,
-        }),
+      const outcome = await postEnquiry(values, turnstileToken, {
+        fallbackMessage: `Unable to submit your enquiry right now. Please try WhatsApp or call ${BUSINESS.contact.primaryPhoneDisplay}.`,
+        networkMessage:
+          'Network error while submitting your enquiry. Please check your connection or use WhatsApp.',
       });
-
-      const payload = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        setServerError(
-          payload.error ||
-            'Unable to submit your enquiry right now. Please try WhatsApp or call +91 9050150350.'
-        );
+      if (!outcome.ok) {
+        setServerError(outcome.message);
         if (turnstileSiteKey) {
           setTurnstileResetSignal((n) => n + 1);
         }

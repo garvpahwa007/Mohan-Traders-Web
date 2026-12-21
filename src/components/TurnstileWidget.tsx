@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { BUSINESS } from '@shared/business';
 
 interface PublicConfig {
   turnstileSiteKey: string | null;
@@ -192,7 +193,7 @@ export function TurnstileWidget({
       {loadError && (
         <p className="mt-1.5 text-xs text-red-600">
           Security verification could not load. Please check your connection or
-          contact us directly on WhatsApp or +91 9050150350.
+          contact us directly on WhatsApp or {BUSINESS.contact.primaryPhoneDisplay}.
         </p>
       )}
     </div>

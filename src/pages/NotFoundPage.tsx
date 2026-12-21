@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Phone } from 'lucide-react';
-import { BUSINESS_INFO } from '@/config/siteContent';
+import { BUSINESS } from '@shared/business';
 
 export function NotFoundPage() {
   return (
@@ -29,7 +29,7 @@ export function NotFoundPage() {
             className="btn-motion w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-2 rounded-[3px] border border-input-border bg-white px-6 py-3 text-sm font-semibold text-forest-dark hover:border-forest whitespace-nowrap"
           >
             <Phone className="w-4 h-4 text-forest shrink-0" strokeWidth={1.75} />
-            <span>Contact {BUSINESS_INFO.name}</span>
+            <span>Contact {BUSINESS.name}</span>
           </Link>
         </div>
       </div>

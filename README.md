@@ -39,7 +39,8 @@ npm run dev            # http://localhost:3000
 | `npm run build` | Builds the production frontend into `dist/` |
 | `npm start` | Runs the production server. Requires a completed `npm run build` and a valid `SITE_URL`. Serves `dist/` only. |
 | `npm run typecheck` | TypeScript check (`tsc --noEmit`). `npm run lint` is an alias. |
-| `npm test` | Enquiry workflow tests (Node test runner through `tsx`). All external services are mocked. Sends no email and makes no Cloudflare request. |
+| `npm test` | Automated tests (Node test runner through `tsx`): enquiry workflow, shared business values and links, shared enquiry rules, SEO consistency, public-config safety and asset references. All external services are mocked. Sends no email, makes no Cloudflare request and runs no browser. |
+| `node scripts/browser-checks/<name>.mjs` | Separate browser checks (not part of `npm test`). Need Google Chrome. See [docs/DEVELOPER_HANDOVER.md](docs/DEVELOPER_HANDOVER.md) section 16. |
 | `npm run preview` | Vite preview of `dist/` (frontend only, no API) |
 | `npm run clean` | Deletes `dist/` |
 
@@ -91,24 +92,36 @@ The server only starts when `SITE_URL` is valid and `dist/index.html` exists. If
 ## Project structure
 
 ```
-server.ts             Express server: SEO HTML, sitemap, robots, API, dev/prod serving
-server/rateLimit.ts   In-memory rate limit and duplicate-submission guard
-server/enquiry.ts    Enquiry API: validation, honeypot, configuration gating, outcomes, JSON errors
-server/emailProvider.ts  Resend and SMTP senders, timeouts, email configuration checks
-server/enquiryEmail.ts   Enquiry email template (escaped HTML and plain text)
-server/turnstile.ts      Cloudflare Turnstile configuration and server-side verification
-test/enquiry.test.ts  Automated enquiry tests (npm test)
-docs/EMAIL_SETUP.md   Step-by-step Resend, Turnstile, SMTP and hosting setup
-src/                  React application (pages, components, config, validation)
-src/config/           Business content (siteContent.ts) and SEO data (seo.ts)
-src/assets/           Images and media, copied into dist/ at build time
-index.html            HTML template; the server injects per-route SEO tags
-vite.config.ts        Vite build and dev configuration
-.env.example          Environment variable template
-metadata.json         Metadata used by Google AI Studio (keep this file)
+server.ts                 Express server: SEO HTML, sitemap, robots, API, dev/prod serving
+shared/business.ts        Single source of truth for public business details (phones, WhatsApp, email, address, map)
+shared/enquiry.ts         Enquiry types, honeypot field name, validation rules (used by browser and server)
+server/enquiry.ts         Enquiry API: rate limit, honeypot, validation, configuration gating, outcomes
+server/emailProvider.ts   Resend and SMTP senders, timeouts, email configuration checks
+server/enquiryEmail.ts    Enquiry email template (escaped HTML and plain text)
+server/turnstile.ts       Cloudflare Turnstile configuration and server-side verification
+server/rateLimit.ts       In-memory rate limit and duplicate-submission guard
+src/                      React application (pages, components, config, lib)
+src/config/siteContent.ts Navigation, FAQ, services, photo references and alt text
+src/config/seo.ts         Per-route SEO data, structured data builder, sitemap paths
+src/lib/                  Analytics (consent-gated) and the shared enquiry submit helper
+public/images/            Website photos, served at /images/...
+public/                   Favicons, apple-touch-icon and social sharing image
+test/                     Automated tests (npm test)
+scripts/browser-checks/   Separate browser checks (behaviour, responsive, axe, follow-ups)
+docs/                     Email setup, owner maintenance guide, developer handover
+index.html                HTML template; the server injects per-route SEO tags
+vite.config.ts            Vite build and dev configuration
+.env.example              Environment variable template
+metadata.json             Metadata file from the original Google AI Studio project. Not used by the build; leave it in place unless you have checked it is unused.
 ```
 
-Business information (phone numbers, address, email, WhatsApp number) lives in `src/config/siteContent.ts` and `src/config/seo.ts`. The server also contains the enquiry type list and the default recipient email, so update those three places together when business details change.
+Business information is defined once in `shared/business.ts`. Phone numbers, WhatsApp links, email links, the map URL and the Organization and LocalBusiness structured data are derived from it. Some descriptive sentences in pages still repeat the address, so check the list in [docs/DEVELOPER_HANDOVER.md](docs/DEVELOPER_HANDOVER.md) section 13 when you change it. The default enquiry recipient is the public business email from `shared/business.ts`, and `ENQUIRY_RECIPIENT_EMAIL` overrides it on the server.
+
+## Documentation
+
+- [docs/EMAIL_SETUP.md](docs/EMAIL_SETUP.md): Resend, SMTP, Turnstile and hosting setup for the enquiry form.
+- [docs/OWNER_MAINTENANCE_GUIDE.md](docs/OWNER_MAINTENANCE_GUIDE.md): for the business owner (Hinglish). Which file to edit for each change, risk levels, routine checks and when to call a developer.
+- [docs/DEVELOPER_HANDOVER.md](docs/DEVELOPER_HANDOVER.md): for developers. Architecture, configuration, enquiry, email, Turnstile and SEO workflows, commands, rollback and outstanding items.
 
 ## API
 
@@ -139,5 +152,5 @@ Unknown `/api/*` routes return a JSON 404.
 
 - Rate limiting and duplicate-submission tracking are in memory. They reset on restart and are per instance. Scaling to several instances needs a shared store, which is out of scope for the current site.
 - Keep dependencies updated with `npm outdated` and `npm audit`. After each upgrade, run `npm run typecheck`, `npm test`, `npm run build`, and check the enquiry form manually.
-- Automated tests cover the enquiry workflow only. Real inbox delivery and Turnstile against Cloudflare are not covered by automated tests and must be verified manually (see docs/EMAIL_SETUP.md).
+- Automated tests cover the enquiry workflow, shared business values, validation rules, SEO consistency and asset references. Real inbox delivery, Turnstile against Cloudflare and real-device behaviour are not covered and must be verified manually (see docs/EMAIL_SETUP.md and docs/DEVELOPER_HANDOVER.md).
 - The frontend bundle is about 650 kB before gzip. Vite warns about this during build. It does not block deployment.

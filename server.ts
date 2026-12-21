@@ -13,10 +13,11 @@ import {
   getSeoForPath,
   PAGE_SEO,
   SITEMAP_PATHS,
-  VERIFIED_BUSINESS,
   normalizeBaseUrl,
   type RouteSeoMeta,
 } from './src/config/seo.ts';
+import { MEDIA_ASSETS } from './src/config/siteContent.ts';
+import { BUSINESS, SOCIAL_IMAGE } from './shared/business.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -138,7 +139,7 @@ function getGscVerificationToken(): string | null {
 function buildSeoHeadHtml(baseUrl: string, seo: RouteSeoMeta): string {
   const canonicalPath = seo.path === '/' ? '/' : seo.path;
   const canonicalUrl = `${baseUrl}${canonicalPath}`;
-  const ogImageUrl = `${baseUrl}${VERIFIED_BUSINESS.ogImagePath}`;
+  const ogImageUrl = `${baseUrl}${SOCIAL_IMAGE.path}`;
   const gscToken = getGscVerificationToken();
   const jsonLd = JSON.stringify(buildJsonLdGraph(baseUrl, seo)).replaceAll(
     '<',
@@ -163,7 +164,7 @@ function buildSeoHeadHtml(baseUrl: string, seo: RouteSeoMeta): string {
 
   tags.push(
     `<meta property="og:type" content="website" />`,
-    `<meta property="og:site_name" content="${escapeHtml(VERIFIED_BUSINESS.name)}" />`,
+    `<meta property="og:site_name" content="${escapeHtml(BUSINESS.name)}" />`,
     `<meta property="og:locale" content="en_IN" />`,
     `<meta property="og:title" content="${escapeHtml(seo.title)}" />`,
     `<meta property="og:description" content="${escapeHtml(seo.description)}" />`,
@@ -171,19 +172,19 @@ function buildSeoHeadHtml(baseUrl: string, seo: RouteSeoMeta): string {
     `<meta property="og:image" content="${escapeHtml(ogImageUrl)}" />`,
     `<meta property="og:image:secure_url" content="${escapeHtml(ogImageUrl)}" />`,
     `<meta property="og:image:type" content="image/jpeg" />`,
-    `<meta property="og:image:width" content="${VERIFIED_BUSINESS.ogImageWidth}" />`,
-    `<meta property="og:image:height" content="${VERIFIED_BUSINESS.ogImageHeight}" />`,
-    `<meta property="og:image:alt" content="${escapeHtml(VERIFIED_BUSINESS.ogImageAlt)}" />`,
+    `<meta property="og:image:width" content="${SOCIAL_IMAGE.width}" />`,
+    `<meta property="og:image:height" content="${SOCIAL_IMAGE.height}" />`,
+    `<meta property="og:image:alt" content="${escapeHtml(SOCIAL_IMAGE.alt)}" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
     `<meta name="twitter:title" content="${escapeHtml(seo.title)}" />`,
     `<meta name="twitter:description" content="${escapeHtml(seo.description)}" />`,
     `<meta name="twitter:image" content="${escapeHtml(ogImageUrl)}" />`,
-    `<meta name="twitter:image:alt" content="${escapeHtml(VERIFIED_BUSINESS.ogImageAlt)}" />`
+    `<meta name="twitter:image:alt" content="${escapeHtml(SOCIAL_IMAGE.alt)}" />`
   );
 
   if (seo.path === '/') {
     tags.push(
-      `<link rel="preload" as="image" href="${VERIFIED_BUSINESS.heroImagePath}" fetchpriority="high" />`
+      `<link rel="preload" as="image" href="${MEDIA_ASSETS.heroWarehouse.src}" fetchpriority="high" />`
     );
   }
 
@@ -221,8 +222,8 @@ function buildPrerenderMarkup(seo: RouteSeoMeta): string {
       ${sectionLinks}
     </article>
     <footer>
-      <p>${escapeHtml(VERIFIED_BUSINESS.name)} — ${escapeHtml(VERIFIED_BUSINESS.streetAddress)}, ${escapeHtml(VERIFIED_BUSINESS.addressLocality)}, ${escapeHtml(VERIFIED_BUSINESS.addressRegion)}, India</p>
-      <p><a href="tel:+919050150350">${escapeHtml(VERIFIED_BUSINESS.primaryPhone)}</a> · <a href="tel:+919255408855">${escapeHtml(VERIFIED_BUSINESS.altPhone)}</a> · <a href="mailto:${escapeHtml(VERIFIED_BUSINESS.email)}">${escapeHtml(VERIFIED_BUSINESS.email)}</a></p>
+      <p>${escapeHtml(BUSINESS.name)} — ${escapeHtml(BUSINESS.address.full)}</p>
+      <p><a href="${escapeHtml(BUSINESS.contact.primaryPhoneHref)}">${escapeHtml(BUSINESS.contact.primaryPhoneDisplay)}</a> · <a href="${escapeHtml(BUSINESS.contact.altPhoneHref)}">${escapeHtml(BUSINESS.contact.altPhoneDisplay)}</a> · <a href="${escapeHtml(BUSINESS.contact.emailHref)}">${escapeHtml(BUSINESS.contact.email)}</a></p>
     </footer>
   </main>`;
 }

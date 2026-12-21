@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Phone, Mail, MapPin, ExternalLink } from 'lucide-react';
-import { BUSINESS_INFO, NAV_LINKS } from '@/config/siteContent';
+import { NAV_LINKS } from '@/config/siteContent';
+import { BUSINESS } from '@shared/business';
 import { openConsentPreferences, trackEvent } from '@/lib/analytics';
 import { BrandLogo } from './BrandLogo';
 import { usePublicEnquiryConfig } from './TurnstileWidget';
@@ -47,39 +48,39 @@ export function Footer() {
             <ul className="space-y-3 text-sm text-white/80">
               <li className="flex items-start gap-2.5">
                 <MapPin className="w-4 h-4 text-gold shrink-0 mt-0.5" strokeWidth={1.6} aria-hidden="true" />
-                <span className="break-words">{BUSINESS_INFO.address.full}</span>
+                <span className="break-words">{BUSINESS.address.full}</span>
               </li>
               <li className="flex items-start gap-2.5">
                 <Phone className="w-4 h-4 text-gold shrink-0 mt-2 md:mt-0.5" strokeWidth={1.6} aria-hidden="true" />
                 <div className="flex flex-col tabular-nums">
                   <a
-                    href={BUSINESS_INFO.contact.primaryPhoneHref}
+                    href={BUSINESS.contact.primaryPhoneHref}
                     onClick={() =>
                       trackEvent('phone_click', { placement: 'footer', line: 'primary' })
                     }
                     className="inline-flex items-center min-h-[36px] hover:text-white transition-colors"
                   >
-                    {BUSINESS_INFO.contact.primaryPhoneDisplay}
+                    {BUSINESS.contact.primaryPhoneDisplay}
                   </a>
                   <a
-                    href={BUSINESS_INFO.contact.altPhoneHref}
+                    href={BUSINESS.contact.altPhoneHref}
                     onClick={() =>
                       trackEvent('phone_click', { placement: 'footer', line: 'alternative' })
                     }
                     className="inline-flex items-center min-h-[36px] hover:text-white transition-colors"
                   >
-                    {BUSINESS_INFO.contact.altPhoneDisplay}
+                    {BUSINESS.contact.altPhoneDisplay}
                   </a>
                 </div>
               </li>
               <li className="flex items-center gap-2.5">
                 <Mail className="w-4 h-4 text-gold shrink-0" strokeWidth={1.6} aria-hidden="true" />
                 <a
-                  href={BUSINESS_INFO.contact.emailHref}
+                  href={BUSINESS.contact.emailHref}
                   onClick={() => trackEvent('email_click', { placement: 'footer' })}
                   className="inline-flex items-center min-h-[36px] hover:text-white transition-colors break-all"
                 >
-                  {BUSINESS_INFO.contact.email}
+                  {BUSINESS.contact.email}
                 </a>
               </li>
             </ul>
@@ -90,14 +91,14 @@ export function Footer() {
             <div className="rounded-[3px] overflow-hidden border border-white/15 bg-forest">
               <iframe
                 title="Mohan Traders Location — Purani Gud Mandi, Karnal"
-                src={BUSINESS_INFO.contact.mapsEmbedUrl}
+                src={BUSINESS.contact.mapsEmbedUrl}
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
                 className="w-full h-32 border-0"
               />
             </div>
             <a
-              href={BUSINESS_INFO.contact.mapsDirectionsUrl}
+              href={BUSINESS.contact.mapsDirectionsUrl}
               target="_blank"
               rel="noopener noreferrer"
               onClick={() =>
@@ -112,7 +113,7 @@ export function Footer() {
         </div>
 
         <div className="mt-10 sm:mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 text-xs text-white/60 text-center sm:text-left">
-          <p className="leading-relaxed">© {currentYear} {BUSINESS_INFO.name}, Karnal. All rights reserved.</p>
+          <p className="leading-relaxed">© {currentYear} {BUSINESS.name}, Karnal. All rights reserved.</p>
 
           <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
             <Link

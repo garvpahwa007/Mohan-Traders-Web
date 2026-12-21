@@ -1,7 +1,7 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import { MEDIA_ASSETS } from '@/config/siteContent';
-import { buildWhatsAppUrl } from '@/lib/validation';
+import { buildWhatsAppUrl } from '@shared/business';
 import { trackEvent } from '@/lib/analytics';
 import { CommercialImage } from './CommercialImage';
 import { useEnquiryModal } from './EnquiryModalContext';

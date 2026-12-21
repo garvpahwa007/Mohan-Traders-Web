@@ -1,7 +1,7 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { Phone } from 'lucide-react';
-import { BUSINESS_INFO } from '@/config/siteContent';
-import { buildWhatsAppUrl } from '@/lib/validation';
+import { BUSINESS } from '@shared/business';
+import { buildWhatsAppUrl } from '@shared/business';
 import { trackEvent } from '@/lib/analytics';
 
 export function WhatsAppIcon({ className = 'w-5 h-5' }: { className?: string }) {
@@ -32,7 +32,7 @@ export function WhatsAppWidget() {
         className="hidden md:flex fixed bottom-6 right-6 z-30 items-center group"
       >
         <span className="mr-3 px-3 py-1.5 rounded-[3px] bg-forest-dark text-white text-xs font-medium shadow-md opacity-0 translate-x-2 pointer-events-none group-hover:opacity-100 group-hover:translate-x-0 group-focus-within:opacity-100 group-focus-within:translate-x-0 transition-all duration-200 whitespace-nowrap">
-          WhatsApp Trade Desk
+          WhatsApp Us
         </span>
         <a
           href={whatsappUrl}
@@ -55,7 +55,7 @@ export function WhatsAppWidget() {
         style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       >
         <a
-          href={BUSINESS_INFO.contact.primaryPhoneHref}
+          href={BUSINESS.contact.primaryPhoneHref}
           onClick={() =>
             trackEvent('phone_click', { placement: 'mobile_sticky_bar', line: 'primary' })
           }

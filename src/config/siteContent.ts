@@ -1,31 +1,16 @@
-export const BUSINESS_INFO = {
-  name: 'Mohan Traders',
-  legalDescriptor: 'Sugar Trading & Institutional Supply',
-  tagline: 'Building Trust Through Trade for Over 40 Years.',
-  experienceYears: 40,
-  experienceBadge: '40+',
-  address: {
-    line1: 'Purani Gud Mandi',
-    city: 'Karnal',
-    state: 'Haryana',
-    country: 'India',
-    full: 'Purani Gud Mandi, Karnal, Haryana, India',
-    short: 'Purani Gud Mandi, Karnal, Haryana',
-  },
-  contact: {
-    primaryPhoneDisplay: '+91 9050150350',
-    primaryPhoneHref: 'tel:+919050150350',
-    altPhoneDisplay: '+91 9255408855',
-    altPhoneHref: 'tel:+919255408855',
-    whatsappNumber: '919050150350',
-    email: 'mohantraderskarnal@gmail.com',
-    emailHref: 'mailto:mohantraderskarnal@gmail.com',
-    mapsEmbedUrl:
-      'https://maps.google.com/maps?q=Purani+Gud+Mandi,+Karnal,+Haryana,+India&t=&z=15&ie=UTF8&iwloc=&output=embed',
-    mapsDirectionsUrl:
-      'https://www.google.com/maps/search/?api=1&query=Purani+Gud+Mandi+Karnal+Haryana+India',
-  },
-} as const;
+/**
+ * Website content for the browser app: navigation, services, trust points,
+ * FAQ and image metadata.
+ *
+ * Business details (name, phone, address, WhatsApp, email) are NOT here.
+ * They live in shared/business.ts so the server and the browser use one copy.
+ * Enquiry types live in shared/enquiry.ts for the same reason.
+ *
+ * This file is imported by server code too (through src/config/seo.ts), so
+ * it must use relative imports only, never the "@" or "@shared" aliases.
+ */
+import { BUSINESS } from '../../shared/business.ts';
+import type { EnquiryType } from '../../shared/enquiry.ts';
 
 export const NAV_LINKS = [
   { label: 'Home', href: '/' },
@@ -35,55 +20,44 @@ export const NAV_LINKS = [
   { label: 'Why Us', href: '/why-choose-us' },
 ] as const;
 
-export const ENQUIRY_TYPES = [
-  'Wholesale Sugar Purchase',
-  'Bulk Sugar Requirement',
-  'Industrial Sugar Supply',
-  'Institutional Procurement',
-  'Sugar Mill / Supplier Enquiry',
-  'Other Business Enquiry',
-] as const;
-
-export type EnquiryType = (typeof ENQUIRY_TYPES)[number];
-
 export const MEDIA_ASSETS = {
   heroWarehouse: {
-    src: '/src/assets/images/hero_sugar_1797745286198.jpg',
+    src: '/images/hero_sugar_1797745286198.jpg',
     alt: 'Open off-white woven commercial sugar sack filled with white granulated sugar inside a wholesale warehouse in Karnal, Haryana',
     objectPosition: 'object-center',
     width: 1376,
     height: 768,
   },
   aboutWarehouse: {
-    src: '/src/assets/images/about_warehouse_1797745284796.jpg',
+    src: '/images/about_warehouse_1797745284796.jpg',
     alt: 'Palletized rows of white woven wholesale sugar sacks inside a commercial storage warehouse',
     objectPosition: 'object-center',
     width: 1200,
     height: 896,
   },
   wholesaleSugar: {
-    src: '/src/assets/images/wholesale_sugar_1797745285949.jpg',
+    src: '/images/wholesale_sugar_1797745285949.jpg',
     alt: 'Close-up of white granulated sugar crystals supplied in bulk wholesale volumes by Mohan Traders',
     objectPosition: 'object-center',
     width: 1264,
     height: 848,
   },
   bulkSupply: {
-    src: '/src/assets/images/bulk_supply_1797745286454.jpg',
+    src: '/images/bulk_supply_1797745286454.jpg',
     alt: 'Stacked white commercial sugar sacks prepared for industrial and institutional bulk sugar supply',
     objectPosition: 'object-center',
     width: 1264,
     height: 848,
   },
   freightLogistics: {
-    src: '/src/assets/images/sugar_logistics_1797745286546.jpg',
+    src: '/images/sugar_logistics_1797745286546.jpg',
     alt: 'Cargo truck positioned at a wholesale sugar warehouse dock for truckload dispatch coordination',
     objectPosition: 'object-center',
     width: 1264,
     height: 848,
   },
   sugarProcurement: {
-    src: '/src/assets/images/sugar_procurement_1797745287014.jpg',
+    src: '/images/sugar_procurement_1797745287014.jpg',
     alt: 'North Indian sugar mill facility and truck dispatch yard supporting mill-based sugar procurement',
     objectPosition: 'object-center',
     width: 1376,
@@ -224,7 +198,7 @@ export const FAQ_ITEMS = [
   {
     question: 'How do I enquire about current bulk sugar rates?',
     answer:
-      'Submit an enquiry using the "Enquire for Bulk Rates" button, send us a message on WhatsApp, or call +91 9050150350 or +91 9255408855 during business hours.',
+      `Submit an enquiry using the "Enquire for Bulk Rates" button, send us a message on WhatsApp, or call ${BUSINESS.contact.primaryPhoneDisplay} or ${BUSINESS.contact.altPhoneDisplay} during business hours.`,
   },
   {
     question: 'What details should I share for a rate enquiry?',
@@ -249,6 +223,6 @@ export const FAQ_ITEMS = [
   {
     question: 'Where is your office located?',
     answer:
-      'Our office is at Purani Gud Mandi, Karnal, Haryana, India. You can reach us at +91 9050150350, +91 9255408855, or mohantraderskarnal@gmail.com.',
+      `Our office is at ${BUSINESS.address.full}. You can reach us at ${BUSINESS.contact.primaryPhoneDisplay}, ${BUSINESS.contact.altPhoneDisplay}, or ${BUSINESS.contact.email}.`,
   },
 ] as const;

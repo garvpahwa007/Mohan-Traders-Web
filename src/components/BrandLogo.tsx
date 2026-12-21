@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { BUSINESS_INFO } from '@/config/siteContent';
+import { BUSINESS } from '@shared/business';
 
 interface BrandLogoProps {
   variant?: 'light' | 'dark';
@@ -13,7 +13,7 @@ export function BrandLogo({ variant = 'dark', compact = false }: BrandLogoProps)
     <Link
       to="/"
       className="inline-flex items-center gap-2.5 whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold rounded-[3px]"
-      aria-label={`${BUSINESS_INFO.name} — Home`}
+      aria-label={`${BUSINESS.name} — Home`}
     >
       <span
         className={`relative flex items-center justify-center rounded-[3px] border shrink-0 transition-transform duration-200 ${
