@@ -39,6 +39,7 @@ npm run dev            # http://localhost:3000
 | `npm run build` | Builds the production frontend into `dist/` |
 | `npm start` | Runs the production server. Requires a completed `npm run build` and a valid `SITE_URL`. Serves `dist/` only. |
 | `npm run typecheck` | TypeScript check (`tsc --noEmit`). `npm run lint` is an alias. |
+| `npm test` | Enquiry workflow tests (Node test runner through `tsx`). All external services are mocked. Sends no email and makes no Cloudflare request. |
 | `npm run preview` | Vite preview of `dist/` (frontend only, no API) |
 | `npm run clean` | Deletes `dist/` |
 
@@ -58,7 +59,8 @@ Key rules:
 - `SITE_URL` must be the bare public origin, for example `https://www.example.com`. No path, no trailing slash, and it must use `https://` in production. The server exits at startup if it is wrong.
 - `TRUST_PROXY` is empty by default. Set it to `1` when the server sits behind exactly one reverse proxy or load balancer (most hosting platforms). Leave it empty if the server receives connections directly. `true` is rejected because it would let clients spoof their IP and bypass rate limiting.
 - Variables with `VITE_` prefixes are visible in the browser. Keep secrets (`RESEND_API_KEY`, `SMTP_PASS`, `TURNSTILE_SECRET_KEY`) without that prefix.
-- Startup prints warnings for missing optional services (email provider, half-configured Turnstile) instead of failing.
+- The server starts even when enquiry email or Turnstile is not configured, so the rest of the site stays available. Enquiry submissions return HTTP 503 with phone and WhatsApp fallbacks until configuration is complete. Startup logs each problem by name, without values.
+- Full setup steps for Resend, Turnstile, SMTP, hosting and troubleshooting are in [docs/EMAIL_SETUP.md](docs/EMAIL_SETUP.md).
 
 ## Production deployment
 
@@ -74,10 +76,10 @@ The server only starts when `SITE_URL` is valid and `dist/index.html` exists. If
 - [ ] `npm ci` and `npm run build` succeed on the host's Node version (22.18.0+)
 - [ ] `SITE_URL` is the final public `https://` domain
 - [ ] An email provider is configured and `ENQUIRY_FROM_EMAIL` is on a verified domain
-- [ ] Turnstile keys are set (both) if spam protection is wanted
+- [ ] Both Turnstile keys are set (required in production; enquiries are refused without them)
 - [ ] `TRUST_PROXY=1` is set when behind a proxy, so rate limits use real client IPs
 - [ ] `GET /sitemap.xml` and `GET /robots.txt` show the production domain
-- [ ] A test enquiry is sent to a test recipient, not the live business inbox
+- [ ] A test enquiry is sent to a test recipient, not the live business inbox (see docs/EMAIL_SETUP.md, A.7)
 - [ ] Google Search Console verification token is set, if you verify through a meta tag
 
 ## Email configuration
@@ -91,6 +93,12 @@ The server only starts when `SITE_URL` is valid and `dist/index.html` exists. If
 ```
 server.ts             Express server: SEO HTML, sitemap, robots, API, dev/prod serving
 server/rateLimit.ts   In-memory rate limit and duplicate-submission guard
+server/enquiry.ts    Enquiry API: validation, honeypot, configuration gating, outcomes, JSON errors
+server/emailProvider.ts  Resend and SMTP senders, timeouts, email configuration checks
+server/enquiryEmail.ts   Enquiry email template (escaped HTML and plain text)
+server/turnstile.ts      Cloudflare Turnstile configuration and server-side verification
+test/enquiry.test.ts  Automated enquiry tests (npm test)
+docs/EMAIL_SETUP.md   Step-by-step Resend, Turnstile, SMTP and hosting setup
 src/                  React application (pages, components, config, validation)
 src/config/           Business content (siteContent.ts) and SEO data (seo.ts)
 src/assets/           Images and media, copied into dist/ at build time
@@ -107,7 +115,7 @@ Business information (phone numbers, address, email, WhatsApp number) lives in `
 | Method and path | Purpose |
 | --- | --- |
 | `GET /api/config` | Public, non-secret settings used by the frontend (Turnstile site key, GA4 ID, `siteUrl`) |
-| `POST /api/enquiry` | Validates and sends an enquiry email. Rate limited to 5 submissions per 10 minutes per client IP. |
+| `POST /api/enquiry` | Validates and sends one enquiry email. Returns 200 with a `reference` only when the email provider accepted it. Rate limited to 5 submissions per 10 minutes per client IP. Duplicate and in-flight submissions are refused. |
 | `GET /sitemap.xml`, `GET /robots.txt` | Generated from `SITE_URL` |
 
 Unknown `/api/*` routes return a JSON 404.
@@ -121,6 +129,8 @@ Unknown `/api/*` routes return a JSON 404.
 | `npm start` says dist/index.html not found | Run `npm run build` first. |
 | Enquiry form shows an error and returns 503 | No email provider is configured. Set `RESEND_API_KEY` + `ENQUIRY_FROM_EMAIL`, or the `SMTP_*` variables. |
 | Enquiry form returns 429 | Rate limit reached for that IP. Wait 10 minutes. Behind a proxy, check `TRUST_PROXY`. |
+| Enquiry form returns 503 and says Turnstile or email is unavailable | See the `[Enquiry config]` lines in the startup log, and docs/EMAIL_SETUP.md section E.3. |
+| Visitor told "could not confirm" delivery | The provider may have sent the email. Check the provider dashboard and inbox before asking the visitor to resubmit. See docs/EMAIL_SETUP.md E.1. |
 | All visitors share one rate-limit bucket | `TRUST_PROXY` is not set behind a proxy. Set `TRUST_PROXY=1`. |
 | Canonical URLs show localhost in production | `SITE_URL` is not set on the host. |
 | Google Fonts or Maps look wrong | Those are third-party services. Check network access to fonts.googleapis.com and maps.google.com. |
@@ -128,6 +138,6 @@ Unknown `/api/*` routes return a JSON 404.
 ## Maintenance notes
 
 - Rate limiting and duplicate-submission tracking are in memory. They reset on restart and are per instance. Scaling to several instances needs a shared store, which is out of scope for the current site.
-- Keep dependencies updated with `npm outdated` and `npm audit`. Test after each upgrade with `npm run typecheck`, `npm run build`, and a manual check of the enquiry form.
+- Keep dependencies updated with `npm outdated` and `npm audit`. After each upgrade, run `npm run typecheck`, `npm test`, `npm run build`, and check the enquiry form manually.
+- Automated tests cover the enquiry workflow only. Real inbox delivery and Turnstile against Cloudflare are not covered by automated tests and must be verified manually (see docs/EMAIL_SETUP.md).
 - The frontend bundle is about 650 kB before gzip. Vite warns about this during build. It does not block deployment.
-- There is no automated test suite yet.

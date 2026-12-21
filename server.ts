@@ -1,17 +1,13 @@
 import 'dotenv/config';
 import express, { type Request, type Response } from 'express';
-import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import nodemailer from 'nodemailer';
-import { Resend } from 'resend';
-import { z } from 'zod';
 import {
-  checkRateLimit,
-  hasDuplicateSubmission,
-  recordSubmissionFingerprint,
-} from './server/rateLimit.ts';
+  createEnquiryHandler,
+  getPublicEnquiryConfig,
+  jsonErrorHandler,
+} from './server/enquiry.ts';
 import {
   buildJsonLdGraph,
   getSeoForPath,
@@ -25,32 +21,6 @@ import {
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const ENQUIRY_TYPES = [
-  'Wholesale Sugar Purchase',
-  'Bulk Sugar Requirement',
-  'Industrial Sugar Supply',
-  'Institutional Procurement',
-  'Sugar Mill / Supplier Enquiry',
-  'Other Business Enquiry',
-] as const;
-
-const serverEnquirySchema = z.object({
-  fullName: z.string().trim().min(2).max(100),
-  companyName: z.string().trim().min(2).max(150),
-  mobileNumber: z
-    .string()
-    .trim()
-    .regex(/^[+]?[\d\s()-]{8,18}$/),
-  email: z.string().trim().email().max(150).optional().or(z.literal('')),
-  enquiryType: z.enum(ENQUIRY_TYPES),
-  quantityMt: z.string().trim().max(40).optional().or(z.literal('')),
-  deliveryLocation: z.string().trim().max(120).optional().or(z.literal('')),
-  message: z.string().trim().max(1500).optional().or(z.literal('')),
-  privacyAccepted: z.boolean().refine((val) => val === true),
-  websiteUrl: z.string().max(0).optional().or(z.literal('')),
-  turnstileToken: z.string().trim().max(4096).optional().or(z.literal('')),
-});
-
 function escapeHtml(str: string): string {
   return str
     .replaceAll('&', '&amp;')
@@ -62,10 +32,6 @@ function escapeHtml(str: string): string {
 
 function escapeXml(str: string): string {
   return escapeHtml(str);
-}
-
-function sanitizeHeaderValue(value: string): string {
-  return value.replaceAll(/[\r\n]+/g, ' ').trim();
 }
 
 // Production mode: `npm start` passes --production, or NODE_ENV=production is set.
@@ -90,10 +56,6 @@ function getTrustProxySetting(): boolean | number | string {
   }
   if (/^\d+$/.test(raw)) return Number(raw);
   return raw;
-}
-
-function getClientIp(req: Request): string {
-  return req.ip || 'unknown';
 }
 
 // Public origin used for canonical URLs, sitemap, robots.txt and /api/config.
@@ -160,32 +122,7 @@ function validateStartupEnvironment(distPath: string): void {
     process.exit(1);
   }
 
-  if (!isEmailProviderConfigured()) {
-    console.warn(
-      '[Startup] No email provider configured (RESEND_API_KEY or SMTP_*). Enquiry submissions will return 503 until one is set.'
-    );
-  }
-  const hasTurnstileSiteKey = Boolean(getTurnstileSiteKey());
-  const hasTurnstileSecret = Boolean(process.env.TURNSTILE_SECRET_KEY?.trim());
-  if (hasTurnstileSiteKey !== hasTurnstileSecret) {
-    console.warn(
-      '[Startup] Turnstile is only partly configured. Set both TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY to enable spam protection.'
-    );
-  }
-  const usingResend = Boolean(process.env.RESEND_API_KEY?.trim());
-  const hasFromEmail = Boolean(process.env.ENQUIRY_FROM_EMAIL?.trim());
-  if (usingResend && !hasFromEmail) {
-    console.warn(
-      '[Startup] ENQUIRY_FROM_EMAIL is not set. Resend delivery will return 503 until a verified sender address is set.'
-    );
-  }
-}
-
-function getTurnstileSiteKey(): string | null {
-  const raw =
-    process.env.TURNSTILE_SITE_KEY || process.env.VITE_TURNSTILE_SITE_KEY || '';
-  const trimmed = raw.trim();
-  return trimmed.length > 0 ? trimmed : null;
+  // Enquiry email and Turnstile diagnostics are logged by createEnquiryHandler at startup.
 }
 
 function getGa4MeasurementId(): string | null {
@@ -196,15 +133,6 @@ function getGa4MeasurementId(): string | null {
 function getGscVerificationToken(): string | null {
   const raw = process.env.GSC_VERIFICATION_TOKEN?.trim() || '';
   return raw.length > 0 ? raw : null;
-}
-
-function isEmailProviderConfigured(): boolean {
-  if (process.env.RESEND_API_KEY?.trim()) return true;
-  return Boolean(
-    process.env.SMTP_HOST?.trim() &&
-      process.env.SMTP_USER?.trim() &&
-      process.env.SMTP_PASS?.trim()
-  );
 }
 
 function buildSeoHeadHtml(baseUrl: string, seo: RouteSeoMeta): string {
@@ -326,89 +254,6 @@ function injectRouteSeo(
   return { html, statusCode: isNotFound ? 404 : 200 };
 }
 
-async function verifyTurnstileToken(
-  token: string,
-  remoteIp: string
-): Promise<{ ok: boolean; error?: string }> {
-  const secret = process.env.TURNSTILE_SECRET_KEY?.trim();
-  if (!secret) {
-    return { ok: true };
-  }
-
-  if (!token) {
-    return {
-      ok: false,
-      error: 'Please complete the security verification check before submitting.',
-    };
-  }
-
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 8000);
-
-  try {
-    const body = new URLSearchParams({
-      secret,
-      response: token,
-    });
-    if (remoteIp && remoteIp !== 'unknown') {
-      body.set('remoteip', remoteIp);
-    }
-
-    const response = await fetch(
-      'https://challenges.cloudflare.com/turnstile/v0/siteverify',
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body,
-        signal: controller.signal,
-      }
-    );
-
-    if (!response.ok) {
-      return {
-        ok: false,
-        error: 'Security verification service could not be reached. Please try again.',
-      };
-    }
-
-    const result = (await response.json()) as { success?: boolean };
-    if (!result.success) {
-      return {
-        ok: false,
-        error: 'Security verification failed or expired. Please try again.',
-      };
-    }
-
-    return { ok: true };
-  } catch {
-    return {
-      ok: false,
-      error: 'Security verification timed out. Please try again.',
-    };
-  } finally {
-    clearTimeout(timeout);
-  }
-}
-
-function buildSubmissionFingerprint(
-  clientIp: string,
-  data: z.infer<typeof serverEnquirySchema>
-): string {
-  const normalized = [
-    clientIp,
-    data.fullName.toLowerCase(),
-    data.companyName.toLowerCase(),
-    data.mobileNumber.replaceAll(/\s+/g, ''),
-    (data.email || '').toLowerCase(),
-    data.enquiryType,
-    (data.quantityMt || '').toLowerCase(),
-    (data.deliveryLocation || '').toLowerCase(),
-    (data.message || '').toLowerCase(),
-  ].join('|');
-
-  return crypto.createHash('sha256').update(normalized).digest('hex');
-}
-
 async function createServer() {
   if (process.argv.includes('--production')) {
     process.env.NODE_ENV = 'production';
@@ -485,227 +330,25 @@ async function createServer() {
 
   // Public non-secret runtime configuration for client spam protection, SEO origin & GA4
   app.get('/api/config', (_req: Request, res: Response) => {
-    const turnstileSecretConfigured = Boolean(
-      process.env.TURNSTILE_SECRET_KEY?.trim()
-    );
     res.setHeader('Cache-Control', 'no-store');
     res.status(200).json({
-      turnstileSiteKey: getTurnstileSiteKey(),
-      turnstileRequired: turnstileSecretConfigured,
-      emailConfigured: isEmailProviderConfigured(),
+      ...getPublicEnquiryConfig(process.env, isProd),
       siteUrl: getPublicBaseUrl(),
       ga4MeasurementId: getGa4MeasurementId(),
     });
   });
 
-  app.post('/api/enquiry', async (req: Request, res: Response) => {
-    try {
-      const clientIp = getClientIp(req);
-
-      const rate = checkRateLimit(clientIp, 5, 10 * 60 * 1000);
-      if (!rate.allowed) {
-        res.setHeader('Retry-After', String(rate.retryAfterSeconds));
-        res.status(429).json({
-          error:
-            'Too many enquiry submissions from this network. Please wait a few minutes or call +91 9050150350.',
-        });
-        return;
-      }
-
-      const parsed = serverEnquirySchema.safeParse(req.body);
-      if (!parsed.success) {
-        res.status(400).json({
-          error: 'Please review the highlighted fields and try again.',
-          fieldErrors: parsed.error.flatten().fieldErrors,
-        });
-        return;
-      }
-
-      const data = parsed.data;
-
-      // Honeypot check
-      if (data.websiteUrl && data.websiteUrl.length > 0) {
-        res.status(400).json({
-          error: 'Submission rejected by spam protection.',
-        });
-        return;
-      }
-
-      // Cloudflare Turnstile verification (enforced when TURNSTILE_SECRET_KEY is configured)
-      const turnstile = await verifyTurnstileToken(
-        data.turnstileToken || '',
-        clientIp
-      );
-      if (!turnstile.ok) {
-        res.status(400).json({
-          error:
-            turnstile.error ||
-            'Please complete the security verification check and try again.',
-        });
-        return;
-      }
-
-      // Duplicate submission guard
-      const fingerprint = buildSubmissionFingerprint(clientIp, data);
-      const duplicateCheck = hasDuplicateSubmission(fingerprint);
-      if (duplicateCheck.duplicate) {
-        res.setHeader('Retry-After', String(duplicateCheck.retryAfterSeconds));
-        res.status(409).json({
-          error:
-            'This exact enquiry was already submitted a moment ago. Our trading desk will respond shortly, or call +91 9050150350 for urgent requirements.',
-        });
-        return;
-      }
-
-      const recipient =
-        process.env.ENQUIRY_RECIPIENT_EMAIL?.trim() ||
-        'mohantraderskarnal@gmail.com';
-      const configuredFromEmail = process.env.ENQUIRY_FROM_EMAIL?.trim() || '';
-
-      const submittedAtIst = new Date().toLocaleString('en-IN', {
-        timeZone: 'Asia/Kolkata',
-        dateStyle: 'medium',
-        timeStyle: 'medium',
-      });
-
-      const safeEnquiryType = sanitizeHeaderValue(data.enquiryType);
-      const safeCompanyName = sanitizeHeaderValue(data.companyName);
-      const subject = `New B2B Sugar Enquiry: ${safeEnquiryType} — ${safeCompanyName}`;
-
-      const textBody = [
-        'New Business Enquiry Received via Mohan Traders Website',
-        '======================================================',
-        `Full Name:           ${data.fullName}`,
-        `Company Name:        ${data.companyName}`,
-        `Mobile Number:       ${data.mobileNumber}`,
-        `Email Address:       ${data.email || 'Not provided'}`,
-        `Enquiry Type:        ${data.enquiryType}`,
-        `Quantity Required:   ${data.quantityMt || 'Not specified'}`,
-        `Delivery Location:   ${data.deliveryLocation || 'Not specified'}`,
-        `Submitted At (IST):  ${submittedAtIst}`,
-        '',
-        'Message:',
-        data.message || 'No additional message provided.',
-      ].join('\n');
-
-      const htmlBody = `
-        <div style="font-family: Arial, sans-serif; color: #222C27; max-width: 620px; margin: 0 auto; border: 1px solid #E1E6E2; border-radius: 6px; overflow: hidden;">
-          <div style="background-color: #103D30; color: #FFFFFF; padding: 20px 24px;">
-            <p style="margin: 0; font-size: 11px; letter-spacing: 1.6px; color: #C5A46D; text-transform: uppercase;">Mohan Traders — B2B Sugar Enquiry</p>
-            <h2 style="margin: 6px 0 0; font-size: 20px;">${escapeHtml(data.enquiryType)}</h2>
-          </div>
-          <div style="padding: 24px; background-color: #FFFFFF;">
-            <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
-              <tr><td style="padding: 8px 0; color: #68716D; width: 170px; border-bottom: 1px solid #EFF1EE;">Full Name</td><td style="padding: 8px 0; font-weight: 600; border-bottom: 1px solid #EFF1EE;">${escapeHtml(data.fullName)}</td></tr>
-              <tr><td style="padding: 8px 0; color: #68716D; border-bottom: 1px solid #EFF1EE;">Company Name</td><td style="padding: 8px 0; font-weight: 600; border-bottom: 1px solid #EFF1EE;">${escapeHtml(data.companyName)}</td></tr>
-              <tr><td style="padding: 8px 0; color: #68716D; border-bottom: 1px solid #EFF1EE;">Mobile Number</td><td style="padding: 8px 0; font-weight: 600; border-bottom: 1px solid #EFF1EE;">${escapeHtml(data.mobileNumber)}</td></tr>
-              <tr><td style="padding: 8px 0; color: #68716D; border-bottom: 1px solid #EFF1EE;">Email Address</td><td style="padding: 8px 0; border-bottom: 1px solid #EFF1EE;">${escapeHtml(data.email || 'Not provided')}</td></tr>
-              <tr><td style="padding: 8px 0; color: #68716D; border-bottom: 1px solid #EFF1EE;">Enquiry Type</td><td style="padding: 8px 0; border-bottom: 1px solid #EFF1EE;">${escapeHtml(data.enquiryType)}</td></tr>
-              <tr><td style="padding: 8px 0; color: #68716D; border-bottom: 1px solid #EFF1EE;">Quantity Required</td><td style="padding: 8px 0; border-bottom: 1px solid #EFF1EE;">${escapeHtml(data.quantityMt || 'Not specified')}</td></tr>
-              <tr><td style="padding: 8px 0; color: #68716D; border-bottom: 1px solid #EFF1EE;">Delivery Location</td><td style="padding: 8px 0; border-bottom: 1px solid #EFF1EE;">${escapeHtml(data.deliveryLocation || 'Not specified')}</td></tr>
-              <tr><td style="padding: 8px 0; color: #68716D;">Submitted At (IST)</td><td style="padding: 8px 0;">${escapeHtml(submittedAtIst)}</td></tr>
-            </table>
-            <div style="margin-top: 18px; padding: 14px; background-color: #F8F8F4; border: 1px solid #E1E6E2; border-radius: 4px;">
-              <p style="margin: 0 0 6px; font-size: 11px; letter-spacing: 1.2px; color: #68716D; text-transform: uppercase;">Message</p>
-              <p style="margin: 0; white-space: pre-wrap; line-height: 1.55;">${escapeHtml(data.message || 'No additional message provided.')}</p>
-            </div>
-          </div>
-        </div>
-      `;
-
-      const replyToAddress = data.email
-        ? sanitizeHeaderValue(data.email)
-        : undefined;
-
-      if (process.env.RESEND_API_KEY?.trim()) {
-        if (!configuredFromEmail || configuredFromEmail.includes('.example')) {
-          console.error(
-            '[Enquiry API] ENQUIRY_FROM_EMAIL must be set to a verified sender address before delivering via Resend.'
-          );
-          res.status(503).json({
-            error:
-              'The sender email address is not configured yet. Please reach us directly on +91 9050150350, WhatsApp, or mohantraderskarnal@gmail.com.',
-          });
-          return;
-        }
-
-        const resend = new Resend(process.env.RESEND_API_KEY.trim());
-        const { error } = await resend.emails.send({
-          from: configuredFromEmail,
-          to: [recipient],
-          replyTo: replyToAddress,
-          subject,
-          text: textBody,
-          html: htmlBody,
-        });
-
-        if (error) {
-          console.error('[Enquiry API] Resend delivery failed:', error);
-          res.status(502).json({
-            error:
-              'Unable to deliver your enquiry email right now. Please call +91 9050150350 or message us on WhatsApp.',
-          });
-          return;
-        }
-
-        recordSubmissionFingerprint(fingerprint);
-        res.status(200).json({ success: true });
-        return;
-      }
-
-      if (
-        process.env.SMTP_HOST?.trim() &&
-        process.env.SMTP_USER?.trim() &&
-        process.env.SMTP_PASS?.trim()
-      ) {
-        const smtpFrom =
-          configuredFromEmail && !configuredFromEmail.includes('.example')
-            ? configuredFromEmail
-            : process.env.SMTP_USER.trim();
-
-        const transporter = nodemailer.createTransport({
-          host: process.env.SMTP_HOST.trim(),
-          port: Number(process.env.SMTP_PORT || 465),
-          secure: process.env.SMTP_SECURE !== 'false',
-          auth: {
-            user: process.env.SMTP_USER.trim(),
-            pass: process.env.SMTP_PASS.trim(),
-          },
-        });
-
-        await transporter.sendMail({
-          from: smtpFrom,
-          to: recipient,
-          replyTo: replyToAddress,
-          subject,
-          text: textBody,
-          html: htmlBody,
-        });
-
-        recordSubmissionFingerprint(fingerprint);
-        res.status(200).json({ success: true });
-        return;
-      }
-
-      console.error(
-        '[Enquiry API] Email provider not configured. Set RESEND_API_KEY + ENQUIRY_FROM_EMAIL (or SMTP_* variables).'
-      );
-      res.status(503).json({
-        error:
-          'Online enquiry email delivery is awaiting server configuration. Please contact us directly on +91 9050150350, WhatsApp, or mohantraderskarnal@gmail.com.',
-      });
-    } catch (err) {
-      console.error('[Enquiry API] Unexpected error:', err);
-      res.status(500).json({
-        error:
-          'An unexpected error occurred while sending your enquiry. Please try again or reach us on +91 9050150350.',
-      });
-    }
-  });
+  app.post(
+    '/api/enquiry',
+    createEnquiryHandler({ env: process.env, isProduction: isProd })
+  );
 
   app.all('/api/*', (_req: Request, res: Response) => {
     res.status(404).json({ error: 'API route not found.' });
   });
+
+  // JSON responses for malformed or oversized request bodies
+  app.use(jsonErrorHandler);
 
   if (fs.existsSync(publicDir)) {
     app.use(
