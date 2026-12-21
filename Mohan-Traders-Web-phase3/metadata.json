@@ -1,0 +1,6 @@
+{
+  "name": "Mohan Traders",
+  "description": "Karnal-based B2B sugar trading house with over 40 years of experience in wholesale sugar trading, bulk procurement, and institutional sugar supply.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
