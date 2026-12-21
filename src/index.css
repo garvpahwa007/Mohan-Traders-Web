@@ -6,6 +6,7 @@
   --color-forest-natural: #2B654D;
   --color-gold: #C5A46D;
   --color-gold-light: #D8BE91;
+  --color-gold-text: #8A6A36;
   --color-ivory: #F7F7F3;
   --color-charcoal: #1E2723;
   --color-muted: #5C6661;
@@ -45,6 +46,18 @@
     font-family: var(--font-heading);
     letter-spacing: -0.02em;
     text-wrap: balance;
+  }
+
+  /* On phones, keep focused fields clear of the bottom contact bar. */
+  @media (max-width: 767px) {
+    html {
+      scroll-padding-bottom: calc(3.5rem + env(safe-area-inset-bottom));
+    }
+  }
+
+  /* Anchor targets stay visible below the sticky header. */
+  :where([id]) {
+    scroll-margin-top: 96px;
   }
 }
 

@@ -49,7 +49,7 @@ export function ProcessTimeline() {
             <span className="lg:hidden absolute left-0 top-1 flex items-center justify-center w-6 h-6 bg-white border border-gold text-[10px] font-bold text-forest-dark tabular-nums">
               {item.step}
             </span>
-            <p className="hidden lg:block font-heading text-sm font-bold text-gold tracking-[0.08em] mb-3 tabular-nums">
+            <p className="hidden lg:block font-heading text-sm font-bold text-gold-text tracking-[0.08em] mb-3 tabular-nums">
               {item.step}
             </p>
             <h3 className="font-heading text-[16.5px] font-bold text-forest-dark">

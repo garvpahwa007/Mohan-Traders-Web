@@ -121,7 +121,7 @@ export function ContactUsPage() {
                     className="btn-motion min-h-[46px] inline-flex items-center justify-center gap-2 rounded-[3px] border border-input-border bg-white px-4 py-3 text-sm font-semibold text-forest-dark hover:border-forest hover:bg-ivory whitespace-nowrap"
                   >
                     <WhatsAppIcon className="w-4 h-4 text-forest-natural shrink-0" />
-                    <span>WhatsApp</span>
+                    <span>WhatsApp Us</span>
                   </a>
                 </div>
               </div>

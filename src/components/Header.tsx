@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { MapPin, Mail, Phone, X } from 'lucide-react';
@@ -12,6 +12,11 @@ export function Header() {
   const prefersReduced = useReducedMotion();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const drawerCloseRef = useRef<HTMLButtonElement>(null);
+  const drawerRef = useRef<HTMLElement>(null);
+  const overlayRef = useRef<HTMLDivElement>(null);
+  const wasOpenRef = useRef(false);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -24,16 +29,66 @@ export function Header() {
     setMobileOpen(false);
   }, [pathname]);
 
+  // Move focus into the drawer when it opens and back to the menu button when
+  // it closes. wasOpenRef stops this running on first mount.
+  useEffect(() => {
+    if (mobileOpen) {
+      wasOpenRef.current = true;
+      drawerCloseRef.current?.focus({ preventScroll: true });
+      return;
+    }
+    if (wasOpenRef.current) {
+      wasOpenRef.current = false;
+      menuButtonRef.current?.focus({ preventScroll: true });
+    }
+  }, [mobileOpen]);
+
   useEffect(() => {
     if (!mobileOpen) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+
+    // Inert the page behind the drawer so focus and screen readers stay in it.
+    const inertedNodes: HTMLElement[] = [];
+    const overlay = overlayRef.current;
+    if (overlay?.parentElement) {
+      Array.from(overlay.parentElement.children).forEach((child) => {
+        if (child !== overlay && child instanceof HTMLElement && !child.inert) {
+          child.inert = true;
+          inertedNodes.push(child);
+        }
+      });
+    }
+
+    const focusableSelector =
+      'button:not([disabled]), a[href], input:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMobileOpen(false);
+      if (e.key === 'Escape') {
+        setMobileOpen(false);
+        return;
+      }
+      if (e.key !== 'Tab' || !drawerRef.current) return;
+      const focusables = Array.from(
+        drawerRef.current.querySelectorAll<HTMLElement>(focusableSelector)
+      );
+      if (focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => {
       document.body.style.overflow = prev;
+      inertedNodes.forEach((node) => {
+        node.inert = false;
+      });
       window.removeEventListener('keydown', onKeyDown);
     };
   }, [mobileOpen]);
@@ -41,7 +96,7 @@ export function Header() {
   return (
     <>
       {/* Quiet Corporate Utility Bar */}
-      <div className="hidden sm:block bg-forest-dark text-white/80 text-[12.5px] border-b border-white/10">
+      <aside aria-label="Business contact details" className="hidden sm:block bg-forest-dark text-white/80 text-[12.5px] border-b border-white/10">
         <div className="container-site px-5 sm:px-6 lg:px-8 h-9 flex items-center justify-between gap-4">
           <div className="flex items-center gap-1.5 whitespace-nowrap">
             <MapPin className="w-3.5 h-3.5 text-gold shrink-0" strokeWidth={1.75} aria-hidden="true" />
@@ -70,7 +125,7 @@ export function Header() {
             </a>
           </div>
         </div>
-      </div>
+      </aside>
 
       {/* Main Sticky Header */}
       <header
@@ -131,11 +186,12 @@ export function Header() {
             </Link>
 
             <button
+              ref={menuButtonRef}
               type="button"
               onClick={() => setMobileOpen((prev) => !prev)}
               aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={mobileOpen}
-              aria-controls="mobile-navigation-drawer"
+              aria-controls={mobileOpen ? 'mobile-navigation-drawer' : undefined}
               className="lg:hidden relative inline-flex items-center justify-center w-11 h-11 rounded-[3px] border border-border text-forest-dark hover:bg-ivory transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-forest"
             >
               <span className="sr-only">Menu</span>
@@ -173,6 +229,7 @@ export function Header() {
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
+            ref={overlayRef}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -183,6 +240,7 @@ export function Header() {
             }}
           >
             <motion.aside
+              ref={drawerRef}
               id="mobile-navigation-drawer"
               initial={prefersReduced ? false : { x: '100%' }}
               animate={{ x: 0 }}
@@ -195,6 +253,7 @@ export function Header() {
                 <div className="flex items-center justify-between px-4 h-[64px] border-b border-border">
                   <BrandLogo compact />
                   <button
+                    ref={drawerCloseRef}
                     type="button"
                     onClick={() => setMobileOpen(false)}
                     aria-label="Close navigation menu"
@@ -263,7 +322,7 @@ export function Header() {
                   }
                   className="btn-motion w-full min-h-[48px] inline-flex items-center justify-center gap-2 rounded-[3px] border border-input-border bg-white px-4 py-3 text-[15px] font-semibold text-forest-dark whitespace-nowrap"
                 >
-                  <span>WhatsApp Business</span>
+                  <span>WhatsApp Us</span>
                 </a>
               </div>
             </motion.aside>

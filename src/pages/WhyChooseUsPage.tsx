@@ -63,7 +63,7 @@ export function WhyChooseUsPage() {
             {WHY_CHOOSE_BENEFITS.map((pillar, idx) => (
               <FadeUp key={pillar.title} delay={idx * 0.08}>
                 <div className="pb-6 border-b border-border h-full">
-                  <p className="text-xs font-semibold text-gold tracking-[0.12em] mb-2.5 tabular-nums">
+                  <p className="text-xs font-semibold text-gold-text tracking-[0.12em] mb-2.5 tabular-nums">
                     {pillar.number}
                   </p>
                   <h3 className="font-heading text-lg font-bold text-forest-dark">

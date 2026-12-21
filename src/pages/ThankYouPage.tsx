@@ -48,7 +48,7 @@ export function ThankYouPage() {
               className="btn-motion w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-2 rounded-[3px] border border-input-border bg-white px-5 py-2.5 text-sm font-semibold text-forest-dark hover:border-forest hover:bg-ivory whitespace-nowrap"
             >
               <WhatsAppIcon className="w-4 h-4 text-forest-natural shrink-0" />
-              <span>WhatsApp</span>
+              <span>WhatsApp Us</span>
             </a>
           </div>
         </div>

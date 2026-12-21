@@ -24,7 +24,8 @@ export function WhatsAppWidget() {
   return (
     <>
       {/* Desktop-only floating WhatsApp action (no duplicate button on mobile) */}
-      <motion.div
+      <motion.aside
+        aria-label="WhatsApp Us"
         initial={prefersReduced ? false : { opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.5, duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
@@ -37,7 +38,7 @@ export function WhatsAppWidget() {
           href={whatsappUrl}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="Chat with Mohan Traders on WhatsApp"
+          aria-label="WhatsApp Us: chat with Mohan Traders"
           onClick={() =>
             trackEvent('whatsapp_click', { placement: 'floating_desktop' })
           }
@@ -45,10 +46,11 @@ export function WhatsAppWidget() {
         >
           <WhatsAppIcon className="w-5 h-5" />
         </a>
-      </motion.div>
+      </motion.aside>
 
       {/* Mobile sticky contact bar with iPhone safe-area inset & 48px touch targets */}
-      <div
+      <nav
+        aria-label="Quick contact"
         className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-border shadow-[0_-2px_12px_rgba(9,42,33,0.08)] grid grid-cols-2"
         style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       >
@@ -72,9 +74,9 @@ export function WhatsAppWidget() {
           className="flex items-center justify-center gap-2 min-h-[48px] text-sm font-semibold bg-forest text-white active:bg-forest-dark whitespace-nowrap"
         >
           <WhatsAppIcon className="w-4 h-4 text-gold shrink-0" />
-          <span>WhatsApp</span>
+          <span>WhatsApp Us</span>
         </a>
-      </div>
+      </nav>
     </>
   );
 }

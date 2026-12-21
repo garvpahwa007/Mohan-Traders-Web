@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Phone, Mail, MapPin, ArrowUp, ExternalLink } from 'lucide-react';
+import { Phone, Mail, MapPin, ExternalLink } from 'lucide-react';
 import { BUSINESS_INFO, NAV_LINKS } from '@/config/siteContent';
 import { openConsentPreferences, trackEvent } from '@/lib/analytics';
 import { BrandLogo } from './BrandLogo';
@@ -8,10 +8,6 @@ import { usePublicEnquiryConfig } from './TurnstileWidget';
 export function Footer() {
   const currentYear = new Date().getFullYear();
   const { ga4MeasurementId } = usePublicEnquiryConfig();
-
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
 
   return (
     <footer className="bg-forest-dark text-white pb-[calc(3.75rem+env(safe-area-inset-bottom))] md:pb-0">
@@ -29,7 +25,7 @@ export function Footer() {
           </div>
 
           <div className="lg:col-span-2">
-            <h3 className="eyebrow text-gold mb-4">Navigation</h3>
+            <h2 className="eyebrow text-gold mb-4">Navigation</h2>
             <ul className="space-y-1 md:space-y-2.5 text-sm">
               {[...NAV_LINKS, { label: 'Contact Us', href: '/contact-us' }].map(
                 (item) => (
@@ -47,7 +43,7 @@ export function Footer() {
           </div>
 
           <div className="lg:col-span-3">
-            <h3 className="eyebrow text-gold mb-4">Contact</h3>
+            <h2 className="eyebrow text-gold mb-4">Contact</h2>
             <ul className="space-y-3 text-sm text-white/80">
               <li className="flex items-start gap-2.5">
                 <MapPin className="w-4 h-4 text-gold shrink-0 mt-0.5" strokeWidth={1.6} aria-hidden="true" />
@@ -61,7 +57,7 @@ export function Footer() {
                     onClick={() =>
                       trackEvent('phone_click', { placement: 'footer', line: 'primary' })
                     }
-                    className="inline-flex items-center min-h-[36px] md:min-h-0 hover:text-white transition-colors"
+                    className="inline-flex items-center min-h-[36px] hover:text-white transition-colors"
                   >
                     {BUSINESS_INFO.contact.primaryPhoneDisplay}
                   </a>
@@ -70,7 +66,7 @@ export function Footer() {
                     onClick={() =>
                       trackEvent('phone_click', { placement: 'footer', line: 'alternative' })
                     }
-                    className="inline-flex items-center min-h-[36px] md:min-h-0 hover:text-white transition-colors"
+                    className="inline-flex items-center min-h-[36px] hover:text-white transition-colors"
                   >
                     {BUSINESS_INFO.contact.altPhoneDisplay}
                   </a>
@@ -81,7 +77,7 @@ export function Footer() {
                 <a
                   href={BUSINESS_INFO.contact.emailHref}
                   onClick={() => trackEvent('email_click', { placement: 'footer' })}
-                  className="inline-flex items-center min-h-[36px] md:min-h-0 hover:text-white transition-colors break-all"
+                  className="inline-flex items-center min-h-[36px] hover:text-white transition-colors break-all"
                 >
                   {BUSINESS_INFO.contact.email}
                 </a>
@@ -90,7 +86,7 @@ export function Footer() {
           </div>
 
           <div className="lg:col-span-3">
-            <h3 className="eyebrow text-gold mb-4">Location</h3>
+            <h2 className="eyebrow text-gold mb-4">Location</h2>
             <div className="rounded-[3px] overflow-hidden border border-white/15 bg-forest">
               <iframe
                 title="Mohan Traders Location — Purani Gud Mandi, Karnal"
@@ -134,14 +130,6 @@ export function Footer() {
                 Analytics Preferences
               </button>
             )}
-            <button
-              type="button"
-              onClick={scrollToTop}
-              className="inline-flex items-center min-h-[44px] md:min-h-0 gap-1.5 text-white/80 hover:text-gold transition-colors whitespace-nowrap"
-            >
-              <span>Back to Top</span>
-              <ArrowUp className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
-            </button>
           </div>
         </div>
       </div>

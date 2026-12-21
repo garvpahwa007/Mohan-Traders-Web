@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { motion, useInView, useReducedMotion } from 'framer-motion';
 
 interface RevealProps {
@@ -94,8 +94,14 @@ export function CountUpNumber({
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, amount: 0.5 });
   const prefersReduced = useReducedMotion();
-  const [displayValue, setDisplayValue] = useState(target);
+  // Starts at 0 and counts up once when it scrolls into view. Reduced-motion
+  // users get the final value immediately (layout effect, so no flash).
+  const [displayValue, setDisplayValue] = useState(0);
   const hasStarted = useRef(false);
+
+  useLayoutEffect(() => {
+    if (prefersReduced) setDisplayValue(target);
+  }, [prefersReduced, target]);
 
   useEffect(() => {
     if (!inView || prefersReduced || hasStarted.current) return;
@@ -121,16 +127,27 @@ export function CountUpNumber({
       }
     };
 
-    setDisplayValue(0);
     frameId = requestAnimationFrame(frame);
 
     return () => cancelAnimationFrame(frameId);
   }, [inView, prefersReduced, target]);
 
   return (
-    <span ref={ref} className="tabular-nums">
-      {displayValue}
-      {suffix}
+    // The invisible copy reserves the final width so the count does not shift
+    // the layout. Screen readers hear the final value once, not each frame.
+    <span ref={ref} className="relative inline-grid tabular-nums">
+      <span aria-hidden="true" className="invisible col-start-1 row-start-1">
+        {target}
+        {suffix}
+      </span>
+      <span aria-hidden="true" className="col-start-1 row-start-1">
+        {displayValue}
+        {suffix}
+      </span>
+      <span className="sr-only">
+        {target}
+        {suffix}
+      </span>
     </span>
   );
 }

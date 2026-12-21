@@ -144,15 +144,16 @@ export function BusinessEnquiryForm() {
                 Full Name <span className="text-red-600">*</span>
               </label>
               <input
-                id="contact-fullName"
+                id="contact-fullName" autoComplete="name"
                 type="text"
                 {...register('fullName')}
                 aria-invalid={!!errors.fullName}
+                aria-describedby={errors.fullName ? "contact-fullName-error" : undefined}
                 placeholder="Your full name"
                 className="w-full min-h-[44px] rounded-[3px] border border-input-border px-3.5 py-2.5 text-base sm:text-sm text-charcoal focus:border-forest focus:outline-none focus:ring-1 focus:ring-forest"
               />
               {errors.fullName && (
-                <p className="mt-1 text-xs text-red-600">
+                <p id="contact-fullName-error" className="mt-1 text-xs text-red-600">
                   {errors.fullName.message}
                 </p>
               )}
@@ -166,15 +167,16 @@ export function BusinessEnquiryForm() {
                 Company / Firm Name <span className="text-red-600">*</span>
               </label>
               <input
-                id="contact-companyName"
+                id="contact-companyName" autoComplete="organization"
                 type="text"
                 {...register('companyName')}
                 aria-invalid={!!errors.companyName}
+                aria-describedby={errors.companyName ? "contact-companyName-error" : undefined}
                 placeholder="Company or trading firm"
                 className="w-full min-h-[44px] rounded-[3px] border border-input-border px-3.5 py-2.5 text-base sm:text-sm text-charcoal focus:border-forest focus:outline-none focus:ring-1 focus:ring-forest"
               />
               {errors.companyName && (
-                <p className="mt-1 text-xs text-red-600">
+                <p id="contact-companyName-error" className="mt-1 text-xs text-red-600">
                   {errors.companyName.message}
                 </p>
               )}
@@ -190,15 +192,16 @@ export function BusinessEnquiryForm() {
                 Mobile Number <span className="text-red-600">*</span>
               </label>
               <input
-                id="contact-mobileNumber"
+                id="contact-mobileNumber" inputMode="tel" autoComplete="tel"
                 type="tel"
                 {...register('mobileNumber')}
                 aria-invalid={!!errors.mobileNumber}
+                aria-describedby={errors.mobileNumber ? "contact-mobileNumber-error" : undefined}
                 placeholder="+91 98XXXXXXXX"
                 className="w-full min-h-[44px] rounded-[3px] border border-input-border px-3.5 py-2.5 text-base sm:text-sm text-charcoal focus:border-forest focus:outline-none focus:ring-1 focus:ring-forest tabular-nums"
               />
               {errors.mobileNumber && (
-                <p className="mt-1 text-xs text-red-600">
+                <p id="contact-mobileNumber-error" className="mt-1 text-xs text-red-600">
                   {errors.mobileNumber.message}
                 </p>
               )}
@@ -212,15 +215,16 @@ export function BusinessEnquiryForm() {
                 Email Address <span className="text-muted font-normal">(Optional)</span>
               </label>
               <input
-                id="contact-email"
+                id="contact-email" inputMode="email" autoComplete="email"
                 type="email"
                 {...register('email')}
                 aria-invalid={!!errors.email}
+                aria-describedby={errors.email ? "contact-email-error" : undefined}
                 placeholder="name@company.com"
                 className="w-full min-h-[44px] rounded-[3px] border border-input-border px-3.5 py-2.5 text-base sm:text-sm text-charcoal focus:border-forest focus:outline-none focus:ring-1 focus:ring-forest"
               />
               {errors.email && (
-                <p className="mt-1 text-xs text-red-600">
+                <p id="contact-email-error" className="mt-1 text-xs text-red-600">
                   {errors.email.message}
                 </p>
               )}

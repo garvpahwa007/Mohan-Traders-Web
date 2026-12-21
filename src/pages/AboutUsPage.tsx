@@ -155,7 +155,7 @@ export function AboutUsPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-x-8 gap-y-6 border-t border-border pt-8">
             {coreValues.map((val, idx) => (
               <FadeUp key={val.title} delay={idx * 0.08}>
-                <p className="text-xs font-semibold text-gold tracking-[0.12em] mb-2 tabular-nums">
+                <p className="text-xs font-semibold text-gold-text tracking-[0.12em] mb-2 tabular-nums">
                   {val.number}
                 </p>
                 <h3 className="font-heading text-base font-bold text-forest-dark">

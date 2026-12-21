@@ -6,7 +6,7 @@ export function NotFoundPage() {
   return (
     <section className="bg-ivory py-24 sm:py-32">
       <div className="max-w-lg mx-auto px-5 sm:px-6 text-center">
-        <p className="font-heading text-5xl font-bold text-gold mb-3 tabular-nums">404</p>
+        <p className="font-heading text-5xl font-bold text-gold-text mb-3 tabular-nums">404</p>
         <h1 className="heading-section font-heading font-bold text-forest-dark">
           Page Not Found
         </h1>
@@ -20,7 +20,7 @@ export function NotFoundPage() {
             to="/"
             className="btn-motion w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-2 rounded-[3px] bg-forest px-6 py-3 text-sm font-semibold text-white hover:bg-forest-dark whitespace-nowrap"
           >
-            <ArrowLeft className="w-4 h-4 text-gold shrink-0" strokeWidth={1.75} />
+            <ArrowLeft className="w-4 h-4 text-gold-text shrink-0" strokeWidth={1.75} />
             <span>Back to Home</span>
           </Link>
 

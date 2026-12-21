@@ -91,10 +91,10 @@ export function HomePage() {
             </div>
             <Link
               to="/sugar-trading-supply"
-              className="group inline-flex items-center gap-1.5 text-sm font-semibold text-forest hover:text-forest-dark whitespace-nowrap"
+              className="group inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-forest hover:text-forest-dark whitespace-nowrap"
             >
               <span>View all capabilities</span>
-              <ArrowRight className="w-4 h-4 text-gold transition-transform duration-200 group-hover:translate-x-1 shrink-0" />
+              <ArrowRight className="w-4 h-4 text-gold-text transition-transform duration-200 group-hover:translate-x-1 shrink-0" />
             </Link>
           </FadeUp>
 
@@ -115,7 +115,7 @@ export function HomePage() {
                     />
                   </div>
                   <div className="pt-5 pb-5 border-b border-border flex flex-col flex-1">
-                    <p className="text-xs font-semibold text-gold tracking-[0.1em] mb-1.5 tabular-nums">
+                    <p className="text-xs font-semibold text-gold-text tracking-[0.1em] mb-1.5 tabular-nums">
                       {service.number}
                     </p>
                     <h3 className="heading-card font-heading font-bold text-forest-dark group-hover:text-forest transition-colors">
@@ -126,7 +126,7 @@ export function HomePage() {
                     </p>
                     <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-forest-dark group-hover:text-forest whitespace-nowrap">
                       <span>Learn more</span>
-                      <ArrowRight className="w-4 h-4 text-gold transition-transform duration-200 group-hover:translate-x-1 shrink-0" />
+                      <ArrowRight className="w-4 h-4 text-gold-text transition-transform duration-200 group-hover:translate-x-1 shrink-0" />
                     </span>
                   </div>
                 </Link>
@@ -236,10 +236,10 @@ export function HomePage() {
               </p>
               <Link
                 to="/contact-us"
-                className="mt-6 group inline-flex items-center gap-1.5 text-sm font-semibold text-forest hover:text-forest-dark whitespace-nowrap"
+                className="mt-6 group inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-forest hover:text-forest-dark whitespace-nowrap"
               >
                 <span>Contact our desk</span>
-                <ArrowRight className="w-4 h-4 text-gold transition-transform duration-200 group-hover:translate-x-1 shrink-0" />
+                <ArrowRight className="w-4 h-4 text-gold-text transition-transform duration-200 group-hover:translate-x-1 shrink-0" />
               </Link>
             </FadeUp>
 
