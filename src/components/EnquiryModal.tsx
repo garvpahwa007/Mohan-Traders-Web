@@ -1,15 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { postEnquiry } from '@/lib/enquirySubmit';
+import { enquiryFormSchema, type EnquiryFormValues } from '@shared/enquiry';
 import { Link, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { X, Loader2, AlertCircle } from 'lucide-react';
-import { ENQUIRY_TYPES } from '@/config/siteContent';
-import {
-  buildWhatsAppUrl,
-  type EnquiryFormValues,
-  enquirySchema,
-} from '@/lib/validation';
+import { ENQUIRY_TYPES } from '@shared/enquiry';
+import { BUSINESS, buildWhatsAppUrl } from '@shared/business';
 import { useEnquiryModal } from './EnquiryModalContext';
 import { TurnstileWidget, usePublicEnquiryConfig } from './TurnstileWidget';
 import { WhatsAppIcon } from './WhatsAppWidget';
@@ -20,6 +18,8 @@ export function EnquiryModal() {
   const prefersReduced = useReducedMotion();
   const navigate = useNavigate();
   const modalRef = useRef<HTMLDivElement>(null);
+  const overlayRef = useRef<HTMLDivElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
   const submittingRef = useRef(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const [turnstileToken, setTurnstileToken] = useState('');
@@ -38,7 +38,7 @@ export function EnquiryModal() {
     reset,
     formState: { errors, isSubmitting },
   } = useForm<EnquiryFormValues>({
-    resolver: zodResolver(enquirySchema),
+    resolver: zodResolver(enquiryFormSchema),
     defaultValues: {
       fullName: '',
       companyName: '',
@@ -65,16 +65,26 @@ export function EnquiryModal() {
     const originalOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
+    // Make the rest of the page inert while the dialog is open, so screen
+    // readers and keyboard focus cannot reach the background.
+    const inertedNodes: HTMLElement[] = [];
+    const overlay = overlayRef.current;
+    if (overlay?.parentElement) {
+      Array.from(overlay.parentElement.children).forEach((child) => {
+        if (child !== overlay && child instanceof HTMLElement && !child.inert) {
+          child.inert = true;
+          inertedNodes.push(child);
+        }
+      });
+    }
+
     const focusableSelector =
       'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
+    // Focus the dialog heading rather than a text field, so opening the
+    // modal on a phone does not raise the virtual keyboard.
     const timer = window.setTimeout(() => {
-      if (window.matchMedia('(min-width: 768px)').matches) {
-        const firstInput = modalRef.current?.querySelector<HTMLElement>(
-          'input[name="fullName"]'
-        );
-        firstInput?.focus();
-      }
+      titleRef.current?.focus({ preventScroll: true });
     }, 60);
 
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -93,6 +103,15 @@ export function EnquiryModal() {
         const first = focusables[0];
         const last = focusables[focusables.length - 1];
 
+        // Focus starts on the dialog heading, which is not in the focusable
+        // list. Pull focus back into the dialog from there so Shift+Tab
+        // cannot escape to the page behind it.
+        if (!focusables.includes(document.activeElement as HTMLElement)) {
+          e.preventDefault();
+          (e.shiftKey ? last : first).focus();
+          return;
+        }
+
         if (e.shiftKey && document.activeElement === first) {
           e.preventDefault();
           last.focus();
@@ -107,6 +126,9 @@ export function EnquiryModal() {
     return () => {
       window.clearTimeout(timer);
       document.body.style.overflow = originalOverflow;
+      inertedNodes.forEach((node) => {
+        node.inert = false;
+      });
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [isOpen, closeModal]);
@@ -124,21 +146,13 @@ export function EnquiryModal() {
 
     submittingRef.current = true;
     try {
-      const response = await fetch('/api/enquiry', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          ...values,
-          turnstileToken,
-        }),
+      const outcome = await postEnquiry(values, turnstileToken, {
+        fallbackMessage: `Unable to submit your enquiry right now. Please try WhatsApp or call ${BUSINESS.contact.primaryPhoneDisplay}.`,
+        networkMessage:
+          'Network error while submitting your enquiry. Please check your connection or use WhatsApp.',
       });
-
-      const payload = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        setServerError(
-          payload.error ||
-            'Unable to submit your enquiry right now. Please try WhatsApp or call +91 9050150350.'
-        );
+      if (!outcome.ok) {
+        setServerError(outcome.message);
         if (turnstileSiteKey) {
           setTurnstileResetSignal((n) => n + 1);
         }
@@ -178,6 +192,7 @@ export function EnquiryModal() {
     <AnimatePresence>
       {isOpen && (
         <motion.div
+          ref={overlayRef}
           className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-6 bg-forest-dark/65"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -203,7 +218,9 @@ export function EnquiryModal() {
                 <p className="eyebrow text-forest-natural mb-1">Trade Desk</p>
                 <h2
                   id="enquiry-modal-title"
-                  className="font-heading text-xl sm:text-2xl font-bold text-forest-dark"
+                  ref={titleRef}
+                  tabIndex={-1}
+                  className="font-heading text-xl sm:text-2xl font-bold text-forest-dark focus:outline-none"
                 >
                   Bulk Sugar Enquiry
                 </h2>
@@ -253,12 +270,15 @@ export function EnquiryModal() {
                     <input
                       id="modal-fullName"
                       type="text"
+                      autoComplete="name"
+                      aria-invalid={errors.fullName ? 'true' : undefined}
+                      aria-describedby={errors.fullName ? 'modal-fullName-error' : undefined}
                       {...register('fullName')}
                       placeholder="Your name"
                       className="w-full min-h-[44px] rounded-[3px] border border-input-border px-3.5 py-2.5 text-base sm:text-sm text-charcoal focus:border-forest focus:outline-none focus:ring-1 focus:ring-forest"
                     />
                     {errors.fullName && (
-                      <p className="mt-1 text-xs text-red-600">
+                      <p id="modal-fullName-error" className="mt-1 text-xs text-red-600">
                         {errors.fullName.message}
                       </p>
                     )}
@@ -274,12 +294,15 @@ export function EnquiryModal() {
                     <input
                       id="modal-companyName"
                       type="text"
+                      autoComplete="organization"
+                      aria-invalid={errors.companyName ? 'true' : undefined}
+                      aria-describedby={errors.companyName ? 'modal-companyName-error' : undefined}
                       {...register('companyName')}
                       placeholder="Firm / Organisation"
                       className="w-full min-h-[44px] rounded-[3px] border border-input-border px-3.5 py-2.5 text-base sm:text-sm text-charcoal focus:border-forest focus:outline-none focus:ring-1 focus:ring-forest"
                     />
                     {errors.companyName && (
-                      <p className="mt-1 text-xs text-red-600">
+                      <p id="modal-companyName-error" className="mt-1 text-xs text-red-600">
                         {errors.companyName.message}
                       </p>
                     )}
@@ -297,12 +320,16 @@ export function EnquiryModal() {
                     <input
                       id="modal-mobileNumber"
                       type="tel"
+                      inputMode="tel"
+                      autoComplete="tel"
+                      aria-invalid={errors.mobileNumber ? 'true' : undefined}
+                      aria-describedby={errors.mobileNumber ? 'modal-mobileNumber-error' : undefined}
                       {...register('mobileNumber')}
                       placeholder="+91 98XXXXXXXX"
                       className="w-full min-h-[44px] rounded-[3px] border border-input-border px-3.5 py-2.5 text-base sm:text-sm text-charcoal focus:border-forest focus:outline-none focus:ring-1 focus:ring-forest tabular-nums"
                     />
                     {errors.mobileNumber && (
-                      <p className="mt-1 text-xs text-red-600">
+                      <p id="modal-mobileNumber-error" className="mt-1 text-xs text-red-600">
                         {errors.mobileNumber.message}
                       </p>
                     )}
@@ -318,12 +345,16 @@ export function EnquiryModal() {
                     <input
                       id="modal-email"
                       type="email"
+                      inputMode="email"
+                      autoComplete="email"
+                      aria-invalid={errors.email ? 'true' : undefined}
+                      aria-describedby={errors.email ? 'modal-email-error' : undefined}
                       {...register('email')}
                       placeholder="name@company.com"
                       className="w-full min-h-[44px] rounded-[3px] border border-input-border px-3.5 py-2.5 text-base sm:text-sm text-charcoal focus:border-forest focus:outline-none focus:ring-1 focus:ring-forest"
                     />
                     {errors.email && (
-                      <p className="mt-1 text-xs text-red-600">
+                      <p id="modal-email-error" className="mt-1 text-xs text-red-600">
                         {errors.email.message}
                       </p>
                     )}
@@ -457,7 +488,7 @@ export function EnquiryModal() {
                     className="btn-motion min-h-[48px] inline-flex items-center justify-center gap-2 rounded-[3px] border border-input-border bg-white px-4 py-3 text-[15px] sm:text-sm font-semibold text-forest-dark hover:border-forest hover:bg-ivory whitespace-nowrap"
                   >
                     <WhatsAppIcon className="w-4 h-4 text-forest-natural shrink-0" />
-                    <span>WhatsApp</span>
+                    <span>WhatsApp Us</span>
                   </a>
                 </div>
               </form>

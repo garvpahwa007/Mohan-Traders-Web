@@ -1,21 +1,28 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
-import { MEDIA_ASSETS, type EnquiryType } from '@/config/siteContent';
+import { MEDIA_ASSETS, type FeatureIconName } from '@/config/siteContent';
+import { EnquiryType } from '@shared/enquiry';
 import { InnerPageHero } from '@/components/InnerPageHero';
 import { CommercialImage } from '@/components/CommercialImage';
-import { FadeUp, ImageReveal } from '@/components/MotionPrimitives';
+import { FadeUp, ImageReveal, StaggerGroup, StaggerItem } from '@/components/MotionPrimitives';
+import { FeatureIcon } from '@/components/FeatureIcon';
 import { FaqAccordion } from '@/components/FaqAccordion';
 import { FinalCtaBanner } from '@/components/FinalCtaBanner';
 import { useEnquiryModal } from '@/components/EnquiryModalContext';
 import { trackEvent } from '@/lib/analytics';
+
+interface SugarHighlight {
+  label: string;
+  icon: FeatureIconName;
+}
 
 interface ServiceBlock {
   id: string;
   eyebrow: string;
   title: string;
   paragraphs: string[];
-  highlights: string[];
+  highlights: SugarHighlight[];
   enquiryType: EnquiryType;
   ctaLabel: string;
   image: (typeof MEDIA_ASSETS)[keyof typeof MEDIA_ASSETS];
@@ -25,16 +32,16 @@ interface ServiceBlock {
 const SERVICE_BLOCKS: ServiceBlock[] = [
   {
     id: 'wholesale-sugar-trading',
-    eyebrow: '01 · Wholesale Trading',
+    eyebrow: 'Wholesale Trading',
     title: 'Wholesale Sugar Trading & Bulk Supply',
     paragraphs: [
       'Direct B2B sugar trading for wholesale buyers, distributors, and commercial commodity purchasers.',
       'Focusing solely on sugar allows our desk to respond clearly on availability, volumes, and commercial terms.',
     ],
     highlights: [
-      'Direct wholesale sugar trading',
-      'Bulk supply coordination',
-      'Clear trade terms and follow-up',
+      { label: 'Direct wholesale sugar trading', icon: 'Store' },
+      { label: 'Bulk supply coordination', icon: 'Boxes' },
+      { label: 'Clear trade terms and follow-up', icon: 'FileCheck' },
     ],
     enquiryType: 'Wholesale Sugar Purchase',
     ctaLabel: 'Enquire for Wholesale',
@@ -43,16 +50,16 @@ const SERVICE_BLOCKS: ServiceBlock[] = [
   },
   {
     id: 'bulk-sugar-supply',
-    eyebrow: '02 · Industrial & Institutional',
+    eyebrow: 'Industrial & Institutional',
     title: 'Industrial & Institutional Sugar Supply',
     paragraphs: [
       'We support food manufacturers, beverage plants, and institutional procurement teams with steady bulk supply coordination.',
       'Requirements are aligned with recurring consumption cycles and target delivery destinations.',
     ],
     highlights: [
-      'Food and beverage manufacturing supply',
-      'Institutional procurement coordination',
-      'Single commercial point of contact',
+      { label: 'Food and beverage manufacturing supply', icon: 'Factory' },
+      { label: 'Institutional procurement coordination', icon: 'Building2' },
+      { label: 'Single commercial point of contact', icon: 'MessageCircle' },
     ],
     enquiryType: 'Industrial Sugar Supply',
     ctaLabel: 'Discuss Industrial Supply',
@@ -61,16 +68,16 @@ const SERVICE_BLOCKS: ServiceBlock[] = [
   },
   {
     id: 'mill-based-procurement',
-    eyebrow: '03 · Commercial Sourcing',
+    eyebrow: 'Commercial Sourcing',
     title: 'Mill-Based Sugar Procurement',
     paragraphs: [
       'Established relationships with sugar mills and wholesale suppliers underpin our sourcing operations.',
       'We match commercial buyer requirements with suitable mill availability while keeping terms straightforward for both sides.',
     ],
     highlights: [
-      'Mill-based sourcing channels',
-      'Direct supplier coordination',
-      'Aligned loading and commercial terms',
+      { label: 'Mill-based sourcing channels', icon: 'Wheat' },
+      { label: 'Direct supplier coordination', icon: 'Handshake' },
+      { label: 'Aligned loading and commercial terms', icon: 'Scale' },
     ],
     enquiryType: 'Institutional Procurement',
     ctaLabel: 'Enquire for Procurement',
@@ -79,16 +86,16 @@ const SERVICE_BLOCKS: ServiceBlock[] = [
   },
   {
     id: 'dispatch-logistics',
-    eyebrow: '04 · Dispatch & Freight',
+    eyebrow: 'Dispatch & Freight',
     title: 'Truckload Orders & Dispatch Coordination',
     paragraphs: [
       'Once an order is confirmed, we coordinate bulk truckload dispatch and transportation communication through to completion.',
       'Clear updates between loading point and buyer destination keep commercial schedules predictable.',
     ],
     highlights: [
-      'Full truckload transactions',
-      'Freight and loading coordination',
-      'Status updates through delivery',
+      { label: 'Full truckload transactions', icon: 'Truck' },
+      { label: 'Freight and loading coordination', icon: 'Route' },
+      { label: 'Status updates through delivery', icon: 'ClipboardCheck' },
     ],
     enquiryType: 'Bulk Sugar Requirement',
     ctaLabel: 'Enquire for Dispatch',
@@ -164,14 +171,18 @@ export function SugarTradingSupplyPage() {
                     </p>
                   ))}
 
-                  <ul className="pt-2 space-y-2 text-sm text-charcoal border-t border-border">
+                  <StaggerGroup className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
                     {block.highlights.map((h) => (
-                      <li key={h} className="flex items-center gap-3 pt-2">
-                        <span className="text-gold font-semibold" aria-hidden="true">—</span>
-                        <span>{h}</span>
-                      </li>
+                      <StaggerItem key={h.label} className="h-full">
+                        <div className="flex h-full flex-col gap-3 rounded-[3px] border border-border bg-white p-4 transition duration-300 motion-safe:hover:-translate-y-0.5 hover:border-gold">
+                          <span className="inline-flex h-9 w-9 items-center justify-center rounded-[3px] bg-ivory text-forest-natural">
+                            <FeatureIcon name={h.icon} className="w-4 h-4" />
+                          </span>
+                          <span className="text-sm font-semibold text-forest-dark leading-snug">{h.label}</span>
+                        </div>
+                      </StaggerItem>
                     ))}
-                  </ul>
+                  </StaggerGroup>
 
                   <div className="pt-3">
                     <button

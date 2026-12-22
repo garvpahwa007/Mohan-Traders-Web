@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { MapPin, Mail, Phone, X } from 'lucide-react';
-import { BUSINESS_INFO, NAV_LINKS } from '@/config/siteContent';
-import { buildWhatsAppUrl } from '@/lib/validation';
+import { Phone, X } from 'lucide-react';
+import { NAV_LINKS } from '@/config/siteContent';
+import { BUSINESS } from '@shared/business';
+import { buildWhatsAppUrl } from '@shared/business';
 import { trackEvent } from '@/lib/analytics';
 import { BrandLogo } from './BrandLogo';
 
@@ -12,6 +13,11 @@ export function Header() {
   const prefersReduced = useReducedMotion();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const drawerCloseRef = useRef<HTMLButtonElement>(null);
+  const drawerRef = useRef<HTMLElement>(null);
+  const overlayRef = useRef<HTMLDivElement>(null);
+  const wasOpenRef = useRef(false);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -24,66 +30,83 @@ export function Header() {
     setMobileOpen(false);
   }, [pathname]);
 
+  // Move focus into the drawer when it opens and back to the menu button when
+  // it closes. wasOpenRef stops this running on first mount.
+  useEffect(() => {
+    if (mobileOpen) {
+      wasOpenRef.current = true;
+      drawerCloseRef.current?.focus({ preventScroll: true });
+      return;
+    }
+    if (wasOpenRef.current) {
+      wasOpenRef.current = false;
+      menuButtonRef.current?.focus({ preventScroll: true });
+    }
+  }, [mobileOpen]);
+
   useEffect(() => {
     if (!mobileOpen) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+
+    // Inert the page behind the drawer so focus and screen readers stay in it.
+    const inertedNodes: HTMLElement[] = [];
+    const overlay = overlayRef.current;
+    if (overlay?.parentElement) {
+      Array.from(overlay.parentElement.children).forEach((child) => {
+        if (child !== overlay && child instanceof HTMLElement && !child.inert) {
+          child.inert = true;
+          inertedNodes.push(child);
+        }
+      });
+    }
+
+    const focusableSelector =
+      'button:not([disabled]), a[href], input:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMobileOpen(false);
+      if (e.key === 'Escape') {
+        setMobileOpen(false);
+        return;
+      }
+      if (e.key !== 'Tab' || !drawerRef.current) return;
+      const focusables = Array.from(
+        drawerRef.current.querySelectorAll<HTMLElement>(focusableSelector)
+      );
+      if (focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => {
       document.body.style.overflow = prev;
+      inertedNodes.forEach((node) => {
+        node.inert = false;
+      });
       window.removeEventListener('keydown', onKeyDown);
     };
   }, [mobileOpen]);
 
   return (
     <>
-      {/* Quiet Corporate Utility Bar */}
-      <div className="hidden sm:block bg-forest-dark text-white/80 text-[12.5px] border-b border-white/10">
-        <div className="container-site px-5 sm:px-6 lg:px-8 h-9 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-1.5 whitespace-nowrap">
-            <MapPin className="w-3.5 h-3.5 text-gold shrink-0" strokeWidth={1.75} aria-hidden="true" />
-            <span>{BUSINESS_INFO.address.short}</span>
-          </div>
-
-          <div className="flex items-center gap-4 shrink-0">
-            <a
-              href={BUSINESS_INFO.contact.emailHref}
-              onClick={() => trackEvent('email_click', { placement: 'header_bar' })}
-              className="inline-flex items-center gap-1.5 hover:text-white transition-colors whitespace-nowrap"
-            >
-              <Mail className="w-3.5 h-3.5 text-gold shrink-0" strokeWidth={1.75} aria-hidden="true" />
-              <span>{BUSINESS_INFO.contact.email}</span>
-            </a>
-            <span className="text-white/25" aria-hidden="true">|</span>
-            <a
-              href={BUSINESS_INFO.contact.primaryPhoneHref}
-              onClick={() =>
-                trackEvent('phone_click', { placement: 'header_bar', line: 'primary' })
-              }
-              className="inline-flex items-center gap-1.5 font-medium text-white hover:text-gold transition-colors whitespace-nowrap tabular-nums"
-            >
-              <Phone className="w-3.5 h-3.5 text-gold shrink-0" strokeWidth={1.75} aria-hidden="true" />
-              <span>{BUSINESS_INFO.contact.primaryPhoneDisplay}</span>
-            </a>
-          </div>
-        </div>
-      </div>
-
       {/* Main Sticky Header */}
       <header
-        className={`sticky top-0 z-40 w-full bg-white border-b border-border transition-shadow duration-200 ${
-          scrolled ? 'shadow-[0_4px_20px_-10px_rgba(9,42,33,0.12)]' : 'shadow-none'
+        className={`sticky top-0 z-40 w-full border-b transition-[background-color,box-shadow,border-color] duration-300 ${
+          scrolled
+            ? 'bg-white/95 backdrop-blur-xl border-border shadow-[0_8px_24px_-14px_rgba(9,42,33,0.22)]'
+            : 'bg-white/70 backdrop-blur-md border-transparent shadow-none'
         }`}
       >
-        <div
-          className={`container-site px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 lg:gap-8 transition-[height] duration-200 ${
-            scrolled ? 'h-[62px]' : 'h-[64px] sm:h-[74px]'
-          }`}
-        >
-          <BrandLogo compact={scrolled} />
+        {/* Fixed height: the header never changes size on scroll, so no layout shift. */}
+        <div className="container-site h-[64px] sm:h-[72px] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 lg:gap-8">
+          <BrandLogo compact />
 
           <nav
             aria-label="Primary Navigation"
@@ -122,20 +145,33 @@ export function Header() {
             })}
           </nav>
 
-          <div className="flex items-center gap-3 shrink-0">
-            <Link
-              to="/contact-us"
-              className="btn-motion hidden lg:inline-flex items-center justify-center rounded-[3px] bg-forest px-5 py-2.5 text-[13.5px] font-semibold text-white hover:bg-forest-dark whitespace-nowrap shrink-0"
+          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+            <a
+              href={BUSINESS.contact.primaryPhoneHref}
+              onClick={() => trackEvent('phone_click', { placement: 'header', line: 'primary' })}
+              aria-label={`Call ${BUSINESS.contact.primaryPhoneDisplay}`}
+              className="hidden md:inline-flex items-center gap-1.5 min-h-[44px] px-2 text-[14px] font-semibold text-forest-dark hover:text-forest whitespace-nowrap tabular-nums"
             >
-              Contact Us
-            </Link>
+              <Phone className="w-4 h-4 text-gold-text shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <span>{BUSINESS.contact.primaryPhoneDisplay}</span>
+            </a>
+            <a
+              href={buildWhatsAppUrl()}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => trackEvent('whatsapp_click', { placement: 'header' })}
+              className="btn-motion hidden md:inline-flex items-center justify-center min-h-[44px] rounded-[3px] bg-forest px-4 py-2 text-[13.5px] font-semibold text-white hover:bg-forest-dark whitespace-nowrap shrink-0"
+            >
+              WhatsApp Us
+            </a>
 
             <button
+              ref={menuButtonRef}
               type="button"
               onClick={() => setMobileOpen((prev) => !prev)}
               aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={mobileOpen}
-              aria-controls="mobile-navigation-drawer"
+              aria-controls={mobileOpen ? 'mobile-navigation-drawer' : undefined}
               className="lg:hidden relative inline-flex items-center justify-center w-11 h-11 rounded-[3px] border border-border text-forest-dark hover:bg-ivory transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-forest"
             >
               <span className="sr-only">Menu</span>
@@ -173,6 +209,7 @@ export function Header() {
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
+            ref={overlayRef}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -183,6 +220,7 @@ export function Header() {
             }}
           >
             <motion.aside
+              ref={drawerRef}
               id="mobile-navigation-drawer"
               initial={prefersReduced ? false : { x: '100%' }}
               animate={{ x: 0 }}
@@ -195,6 +233,7 @@ export function Header() {
                 <div className="flex items-center justify-between px-4 h-[64px] border-b border-border">
                   <BrandLogo compact />
                   <button
+                    ref={drawerCloseRef}
                     type="button"
                     onClick={() => setMobileOpen(false)}
                     aria-label="Close navigation menu"
@@ -245,14 +284,14 @@ export function Header() {
                 style={{ paddingBottom: 'calc(1.25rem + env(safe-area-inset-bottom))' }}
               >
                 <a
-                  href={BUSINESS_INFO.contact.primaryPhoneHref}
+                  href={BUSINESS.contact.primaryPhoneHref}
                   onClick={() =>
                     trackEvent('phone_click', { placement: 'mobile_drawer', line: 'primary' })
                   }
                   className="btn-motion w-full min-h-[48px] inline-flex items-center justify-center gap-2 rounded-[3px] bg-forest px-4 py-3 text-[15px] font-semibold text-white whitespace-nowrap tabular-nums"
                 >
                   <Phone className="w-4 h-4 text-gold shrink-0" />
-                  <span>{BUSINESS_INFO.contact.primaryPhoneDisplay}</span>
+                  <span>{BUSINESS.contact.primaryPhoneDisplay}</span>
                 </a>
                 <a
                   href={buildWhatsAppUrl()}
@@ -263,7 +302,7 @@ export function Header() {
                   }
                   className="btn-motion w-full min-h-[48px] inline-flex items-center justify-center gap-2 rounded-[3px] border border-input-border bg-white px-4 py-3 text-[15px] font-semibold text-forest-dark whitespace-nowrap"
                 >
-                  <span>WhatsApp Business</span>
+                  <span>WhatsApp Us</span>
                 </a>
               </div>
             </motion.aside>

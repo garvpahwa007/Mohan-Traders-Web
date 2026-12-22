@@ -39,7 +39,7 @@ export function AboutUsPage() {
       <InnerPageHero
         eyebrow="About Mohan Traders"
         title="Over Four Decades in Sugar Trading"
-        subtitle="An established wholesale sugar trading house operating from Purani Gud Mandi, Karnal, Haryana."
+        subtitle="An established wholesale sugar trading house based in Karnal, Haryana."
         currentPage="About Us"
       />
 
@@ -52,7 +52,7 @@ export function AboutUsPage() {
                 Karnal-Based Wholesale Sugar Traders
               </h2>
               <p className="text-[15.5px] text-muted leading-relaxed">
-                Operating from Purani Gud Mandi in Karnal, Haryana, Mohan Traders
+                Operating from Karnal, Haryana, Mohan Traders
                 specialises exclusively in wholesale sugar trading, bulk
                 procurement, and institutional supply.
               </p>
@@ -155,7 +155,7 @@ export function AboutUsPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-x-8 gap-y-6 border-t border-border pt-8">
             {coreValues.map((val, idx) => (
               <FadeUp key={val.title} delay={idx * 0.08}>
-                <p className="text-xs font-semibold text-gold tracking-[0.12em] mb-2 tabular-nums">
+                <p className="text-xs font-semibold text-gold-text tracking-[0.12em] mb-2 tabular-nums">
                   {val.number}
                 </p>
                 <h3 className="font-heading text-base font-bold text-forest-dark">

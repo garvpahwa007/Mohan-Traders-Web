@@ -16,6 +16,7 @@ import { trackPageView } from '@/lib/analytics';
 import { EnquiryModalProvider } from '@/components/EnquiryModalContext';
 import { EnquiryModal } from '@/components/EnquiryModal';
 import { Header } from '@/components/Header';
+import { ScrollProgress } from '@/components/ScrollProgress';
 import { Footer } from '@/components/Footer';
 import { WhatsAppWidget } from '@/components/WhatsAppWidget';
 import { BackToTopButton } from '@/components/BackToTopButton';
@@ -132,8 +133,15 @@ export default function App() {
         <EnquiryModalProvider>
           <RouteMetaAndScroll />
           <div className="min-h-screen flex flex-col bg-white text-charcoal">
+            <a
+              href="#main-content"
+              className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:bg-white focus:text-forest-dark focus:px-4 focus:py-2.5 focus:rounded-[3px] focus:shadow-lg focus:ring-2 focus:ring-forest font-semibold"
+            >
+              Skip to main content
+            </a>
+            <ScrollProgress />
             <Header />
-            <main className="flex-1">
+            <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
               <AnimatedRoutes />
             </main>
             <Footer />

@@ -1,7 +1,7 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { Phone } from 'lucide-react';
-import { BUSINESS_INFO } from '@/config/siteContent';
-import { buildWhatsAppUrl } from '@/lib/validation';
+import { BUSINESS } from '@shared/business';
+import { buildWhatsAppUrl } from '@shared/business';
 import { trackEvent } from '@/lib/analytics';
 
 export function WhatsAppIcon({ className = 'w-5 h-5' }: { className?: string }) {
@@ -24,20 +24,21 @@ export function WhatsAppWidget() {
   return (
     <>
       {/* Desktop-only floating WhatsApp action (no duplicate button on mobile) */}
-      <motion.div
+      <motion.aside
+        aria-label="WhatsApp Us"
         initial={prefersReduced ? false : { opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.5, duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
         className="hidden md:flex fixed bottom-6 right-6 z-30 items-center group"
       >
         <span className="mr-3 px-3 py-1.5 rounded-[3px] bg-forest-dark text-white text-xs font-medium shadow-md opacity-0 translate-x-2 pointer-events-none group-hover:opacity-100 group-hover:translate-x-0 group-focus-within:opacity-100 group-focus-within:translate-x-0 transition-all duration-200 whitespace-nowrap">
-          WhatsApp Trade Desk
+          WhatsApp Us
         </span>
         <a
           href={whatsappUrl}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="Chat with Mohan Traders on WhatsApp"
+          aria-label="WhatsApp Us: chat with Mohan Traders"
           onClick={() =>
             trackEvent('whatsapp_click', { placement: 'floating_desktop' })
           }
@@ -45,15 +46,16 @@ export function WhatsAppWidget() {
         >
           <WhatsAppIcon className="w-5 h-5" />
         </a>
-      </motion.div>
+      </motion.aside>
 
       {/* Mobile sticky contact bar with iPhone safe-area inset & 48px touch targets */}
-      <div
+      <nav
+        aria-label="Quick contact"
         className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-border shadow-[0_-2px_12px_rgba(9,42,33,0.08)] grid grid-cols-2"
         style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       >
         <a
-          href={BUSINESS_INFO.contact.primaryPhoneHref}
+          href={BUSINESS.contact.primaryPhoneHref}
           onClick={() =>
             trackEvent('phone_click', { placement: 'mobile_sticky_bar', line: 'primary' })
           }
@@ -72,9 +74,9 @@ export function WhatsAppWidget() {
           className="flex items-center justify-center gap-2 min-h-[48px] text-sm font-semibold bg-forest text-white active:bg-forest-dark whitespace-nowrap"
         >
           <WhatsAppIcon className="w-4 h-4 text-gold shrink-0" />
-          <span>WhatsApp</span>
+          <span>WhatsApp Us</span>
         </a>
-      </div>
+      </nav>
     </>
   );
 }

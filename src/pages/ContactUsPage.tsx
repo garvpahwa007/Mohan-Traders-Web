@@ -1,6 +1,6 @@
 import { MapPin, Phone, Mail, ExternalLink } from 'lucide-react';
-import { BUSINESS_INFO } from '@/config/siteContent';
-import { buildWhatsAppUrl } from '@/lib/validation';
+import { BUSINESS } from '@shared/business';
+import { buildWhatsAppUrl } from '@shared/business';
 import { InnerPageHero } from '@/components/InnerPageHero';
 import { BusinessEnquiryForm } from '@/components/BusinessEnquiryForm';
 import { WhatsAppIcon } from '@/components/WhatsAppWidget';
@@ -24,7 +24,7 @@ export function ContactUsPage() {
                 <div className="pb-5 border-b border-border">
                   <p className="eyebrow text-forest-natural mb-1">Office</p>
                   <h2 className="font-heading text-xl font-bold text-forest-dark">
-                    {BUSINESS_INFO.name}
+                    {BUSINESS.name}
                   </h2>
                 </div>
 
@@ -34,10 +34,10 @@ export function ContactUsPage() {
                     <div>
                       <p className="font-semibold text-charcoal">Address</p>
                       <p className="text-muted mt-0.5">
-                        {BUSINESS_INFO.address.line1}
+                        {BUSINESS.address.line1}
                         <br />
-                        {BUSINESS_INFO.address.city}, {BUSINESS_INFO.address.state},{' '}
-                        {BUSINESS_INFO.address.country}
+                        {BUSINESS.address.city}, {BUSINESS.address.state},{' '}
+                        {BUSINESS.address.country}
                       </p>
                     </div>
                   </div>
@@ -48,7 +48,7 @@ export function ContactUsPage() {
                       <p className="font-semibold text-charcoal">Telephone</p>
                       <p className="mt-0.5">
                         <a
-                          href={BUSINESS_INFO.contact.primaryPhoneHref}
+                          href={BUSINESS.contact.primaryPhoneHref}
                           onClick={() =>
                             trackEvent('phone_click', {
                               placement: 'contact_card',
@@ -57,13 +57,13 @@ export function ContactUsPage() {
                           }
                           className="font-medium text-forest-dark hover:text-forest hover:underline"
                         >
-                          {BUSINESS_INFO.contact.primaryPhoneDisplay}
+                          {BUSINESS.contact.primaryPhoneDisplay}
                         </a>
                         <span className="text-muted text-xs ml-2">Primary</span>
                       </p>
                       <p>
                         <a
-                          href={BUSINESS_INFO.contact.altPhoneHref}
+                          href={BUSINESS.contact.altPhoneHref}
                           onClick={() =>
                             trackEvent('phone_click', {
                               placement: 'contact_card',
@@ -72,7 +72,7 @@ export function ContactUsPage() {
                           }
                           className="font-medium text-forest-dark hover:text-forest hover:underline"
                         >
-                          {BUSINESS_INFO.contact.altPhoneDisplay}
+                          {BUSINESS.contact.altPhoneDisplay}
                         </a>
                         <span className="text-muted text-xs ml-2">Alternative</span>
                       </p>
@@ -84,13 +84,13 @@ export function ContactUsPage() {
                     <div>
                       <p className="font-semibold text-charcoal">Email</p>
                       <a
-                        href={BUSINESS_INFO.contact.emailHref}
+                        href={BUSINESS.contact.emailHref}
                         onClick={() =>
                           trackEvent('email_click', { placement: 'contact_card' })
                         }
                         className="text-forest-dark font-medium hover:text-forest hover:underline break-all mt-0.5 inline-block"
                       >
-                        {BUSINESS_INFO.contact.email}
+                        {BUSINESS.contact.email}
                       </a>
                     </div>
                   </div>
@@ -98,7 +98,7 @@ export function ContactUsPage() {
 
                 <div className="pt-4 border-t border-border grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <a
-                    href={BUSINESS_INFO.contact.primaryPhoneHref}
+                    href={BUSINESS.contact.primaryPhoneHref}
                     onClick={() =>
                       trackEvent('phone_click', {
                         placement: 'contact_cta',
@@ -121,7 +121,7 @@ export function ContactUsPage() {
                     className="btn-motion min-h-[46px] inline-flex items-center justify-center gap-2 rounded-[3px] border border-input-border bg-white px-4 py-3 text-sm font-semibold text-forest-dark hover:border-forest hover:bg-ivory whitespace-nowrap"
                   >
                     <WhatsAppIcon className="w-4 h-4 text-forest-natural shrink-0" />
-                    <span>WhatsApp</span>
+                    <span>WhatsApp Us</span>
                   </a>
                 </div>
               </div>
@@ -129,7 +129,7 @@ export function ContactUsPage() {
               <div className="bg-white border border-border rounded-[4px] overflow-hidden">
                 <iframe
                   title="Mohan Traders — Purani Gud Mandi, Karnal, Haryana, India"
-                  src={BUSINESS_INFO.contact.mapsEmbedUrl}
+                  src={BUSINESS.contact.mapsEmbedUrl}
                   loading="lazy"
                   referrerPolicy="no-referrer-when-downgrade"
                   className="w-full h-60 border-0"
@@ -139,7 +139,7 @@ export function ContactUsPage() {
                     Purani Gud Mandi, Karnal
                   </span>
                   <a
-                    href={BUSINESS_INFO.contact.mapsDirectionsUrl}
+                    href={BUSINESS.contact.mapsDirectionsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() =>

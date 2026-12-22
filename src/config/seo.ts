@@ -1,3 +1,6 @@
+import { BUSINESS, SOCIAL_IMAGE } from '../../shared/business.ts';
+import { FAQ_ITEMS, MEDIA_ASSETS } from './siteContent.ts';
+
 export interface RouteSeoMeta {
   path: string;
   label: string;
@@ -14,25 +17,6 @@ export interface RouteSeoMeta {
   prerenderLinks?: Array<{ label: string; href: string }>;
 }
 
-export const VERIFIED_BUSINESS = {
-  name: 'Mohan Traders',
-  descriptor: 'Sugar Trading & Institutional Supply',
-  streetAddress: 'Purani Gud Mandi',
-  addressLocality: 'Karnal',
-  addressRegion: 'Haryana',
-  addressCountry: 'IN',
-  primaryPhone: '+91 9050150350',
-  altPhone: '+91 9255408855',
-  email: 'mohantraderskarnal@gmail.com',
-  whatsappNumber: '919050150350',
-  ogImagePath: '/og-mohan-traders.jpg',
-  ogImageWidth: 1200,
-  ogImageHeight: 630,
-  ogImageAlt:
-    'Mohan Traders — Wholesale sugar sack inside a Karnal commercial warehouse',
-  heroImagePath: '/src/assets/images/hero_sugar_1797745286198.jpg',
-} as const;
-
 export const PAGE_SEO: Record<string, RouteSeoMeta> = {
   '/': {
     path: '/',
@@ -48,7 +32,7 @@ export const PAGE_SEO: Record<string, RouteSeoMeta> = {
     prerenderSubheading:
       'Sugar wholesalers in Karnal, Haryana — wholesale trading, bulk sugar procurement, and institutional supply.',
     prerenderParagraphs: [
-      'Mohan Traders is an established B2B sugar trading house operating from Purani Gud Mandi, Karnal, Haryana, with over 40 years of continuous participation in wholesale sugar markets.',
+      'Mohan Traders is an established B2B sugar trading house operating from Karnal, Haryana, with over 40 years of continuous participation in wholesale sugar markets.',
       'As bulk sugar suppliers in Haryana and sugar traders in North India, we focus exclusively on wholesale sugar trading, industrial sugar supply, institutional procurement, and coordinated truckload dispatch.',
     ],
     prerenderLinks: [
@@ -72,7 +56,7 @@ export const PAGE_SEO: Record<string, RouteSeoMeta> = {
     breadcrumbName: 'About Us',
     prerenderHeading: 'Over Four Decades in Sugar Trading',
     prerenderSubheading:
-      'Established sugar traders in North India based at Purani Gud Mandi, Karnal, Haryana.',
+      'Established sugar traders in North India based in Karnal, Haryana.',
     prerenderParagraphs: [
       'Mohan Traders specialises exclusively in wholesale sugar trading, bulk sugar procurement, and institutional sugar supply from Karnal, Haryana.',
       'Our commercial role connects sugar mills and wholesale suppliers with industrial buyers, food and beverage manufacturers, and commercial traders across straightforward trade terms.',
@@ -146,7 +130,7 @@ export const PAGE_SEO: Record<string, RouteSeoMeta> = {
     label: 'Contact Us',
     title: 'Contact Mohan Traders | Sugar Suppliers in Karnal, Haryana',
     description:
-      'Contact Mohan Traders, sugar suppliers in Karnal at Purani Gud Mandi, Haryana. Call +91 9050150350 or send a bulk sugar enquiry to our trading desk.',
+      `Contact Mohan Traders, sugar suppliers in Karnal at Purani Gud Mandi, Haryana. Call ${BUSINESS.contact.primaryPhoneDisplay} or send a bulk sugar enquiry to our trading desk.`,
     robots: 'index, follow',
     priority: '0.9',
     changefreq: 'monthly',
@@ -154,7 +138,7 @@ export const PAGE_SEO: Record<string, RouteSeoMeta> = {
     breadcrumbName: 'Contact Us',
     prerenderHeading: 'Speak With Our Trading Desk',
     prerenderSubheading:
-      'Purani Gud Mandi, Karnal, Haryana, India · +91 9050150350 · +91 9255408855 · mohantraderskarnal@gmail.com',
+      `${BUSINESS.address.full} · ${BUSINESS.contact.primaryPhoneDisplay} · ${BUSINESS.contact.altPhoneDisplay} · ${BUSINESS.contact.email}`,
     prerenderParagraphs: [
       'Reach Mohan Traders for wholesale sugar trading, bulk sugar procurement, industrial supply, institutional enquiries, or sugar mill and supplier discussions.',
     ],
@@ -213,39 +197,6 @@ export const SITEMAP_PATHS = Object.values(PAGE_SEO)
   .filter((item) => item.inSitemap)
   .map((item) => item.path);
 
-export const VERIFIED_FAQ_SCHEMA_ITEMS = [
-  {
-    question: 'How do I enquire about current bulk sugar rates?',
-    answer:
-      'Submit an enquiry using the "Enquire for Bulk Rates" button, send us a message on WhatsApp, or call +91 9050150350 or +91 9255408855 during business hours.',
-  },
-  {
-    question: 'What details should I share for a rate enquiry?',
-    answer:
-      'Your name, company name, contact number, approximate quantity required in Metric Tonnes, and target delivery location help us respond accurately.',
-  },
-  {
-    question: 'Do you handle full truckload bulk orders?',
-    answer:
-      'Yes. Mohan Traders operates strictly in B2B wholesale sugar trading and handles bulk truckload transactions for commercial, industrial, and institutional buyers.',
-  },
-  {
-    question: 'Can food and beverage manufacturers discuss regular supply?',
-    answer:
-      'Yes. Industrial procurement teams can speak directly with our trading desk regarding recurring bulk sugar requirements.',
-  },
-  {
-    question: 'Can sugar mills and suppliers reach out?',
-    answer:
-      'Yes. We welcome trade enquiries from sugar mills and wholesale suppliers. Select "Sugar Mill / Supplier Enquiry" in our enquiry form or contact us directly.',
-  },
-  {
-    question: 'Where is your office located?',
-    answer:
-      'Our office is at Purani Gud Mandi, Karnal, Haryana, India. You can reach us at +91 9050150350, +91 9255408855, or mohantraderskarnal@gmail.com.',
-  },
-] as const;
-
 export function getSeoForPath(pathname: string): RouteSeoMeta {
   const cleanPath =
     pathname.length > 1 && pathname.endsWith('/')
@@ -279,34 +230,33 @@ export function buildJsonLdGraph(
 ): Record<string, unknown> {
   const origin = baseUrl || '';
   const canonicalUrl = origin ? `${origin}${seo.path === '/' ? '/' : seo.path}` : undefined;
-  const imageUrl = origin ? `${origin}${VERIFIED_BUSINESS.ogImagePath}` : undefined;
+  const imageUrl = origin ? `${origin}${SOCIAL_IMAGE.path}` : undefined;
 
   const organization: Record<string, unknown> = {
     '@type': 'Organization',
     ...(origin ? { '@id': `${origin}/#organization`, url: `${origin}/` } : {}),
-    name: VERIFIED_BUSINESS.name,
-    description:
-      'Wholesale sugar trading house specialising in bulk sugar procurement, industrial sugar supply, and institutional sugar supply from Karnal, Haryana.',
-    email: VERIFIED_BUSINESS.email,
-    telephone: VERIFIED_BUSINESS.primaryPhone,
+    name: BUSINESS.name,
+    description: BUSINESS.organizationDescription,
+    email: BUSINESS.contact.email,
+    telephone: BUSINESS.contact.primaryPhoneDisplay,
     ...(imageUrl ? { image: imageUrl } : {}),
     address: {
       '@type': 'PostalAddress',
-      streetAddress: VERIFIED_BUSINESS.streetAddress,
-      addressLocality: VERIFIED_BUSINESS.addressLocality,
-      addressRegion: VERIFIED_BUSINESS.addressRegion,
-      addressCountry: VERIFIED_BUSINESS.addressCountry,
+      streetAddress: BUSINESS.address.line1,
+      addressLocality: BUSINESS.address.city,
+      addressRegion: BUSINESS.address.state,
+      addressCountry: BUSINESS.address.countryCode,
     },
     contactPoint: [
       {
         '@type': 'ContactPoint',
-        telephone: VERIFIED_BUSINESS.primaryPhone,
+        telephone: BUSINESS.contact.primaryPhoneDisplay,
         contactType: 'sales',
-        email: VERIFIED_BUSINESS.email,
+        email: BUSINESS.contact.email,
       },
       {
         '@type': 'ContactPoint',
-        telephone: VERIFIED_BUSINESS.altPhone,
+        telephone: BUSINESS.contact.altPhoneDisplay,
         contactType: 'sales',
       },
     ],
@@ -315,18 +265,17 @@ export function buildJsonLdGraph(
   const localBusiness: Record<string, unknown> = {
     '@type': 'LocalBusiness',
     ...(origin ? { '@id': `${origin}/#localbusiness`, url: `${origin}/` } : {}),
-    name: VERIFIED_BUSINESS.name,
-    description:
-      'Karnal-based B2B sugar trading house offering wholesale sugar trading, bulk procurement, mill-based sourcing, and institutional supply.',
-    telephone: [VERIFIED_BUSINESS.primaryPhone, VERIFIED_BUSINESS.altPhone],
-    email: VERIFIED_BUSINESS.email,
+    name: BUSINESS.name,
+    description: BUSINESS.localBusinessDescription,
+    telephone: [BUSINESS.contact.primaryPhoneDisplay, BUSINESS.contact.altPhoneDisplay],
+    email: BUSINESS.contact.email,
     ...(imageUrl ? { image: imageUrl } : {}),
     address: {
       '@type': 'PostalAddress',
-      streetAddress: VERIFIED_BUSINESS.streetAddress,
-      addressLocality: VERIFIED_BUSINESS.addressLocality,
-      addressRegion: VERIFIED_BUSINESS.addressRegion,
-      addressCountry: VERIFIED_BUSINESS.addressCountry,
+      streetAddress: BUSINESS.address.line1,
+      addressLocality: BUSINESS.address.city,
+      addressRegion: BUSINESS.address.state,
+      addressCountry: BUSINESS.address.countryCode,
     },
   };
 
@@ -355,7 +304,7 @@ export function buildJsonLdGraph(
   if (seo.path === '/' || seo.path === '/sugar-trading-supply') {
     graph.push({
       '@type': 'FAQPage',
-      mainEntity: VERIFIED_FAQ_SCHEMA_ITEMS.map((item) => ({
+      mainEntity: FAQ_ITEMS.map((item) => ({
         '@type': 'Question',
         name: item.question,
         acceptedAnswer: {

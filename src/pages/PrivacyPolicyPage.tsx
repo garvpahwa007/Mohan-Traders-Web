@@ -1,4 +1,4 @@
-import { BUSINESS_INFO } from '@/config/siteContent';
+import { BUSINESS } from '@shared/business';
 import { InnerPageHero } from '@/components/InnerPageHero';
 import { trackEvent } from '@/lib/analytics';
 
@@ -19,7 +19,7 @@ export function PrivacyPolicyPage() {
               1. Information We Collect
             </h2>
             <p>
-              When you submit a business enquiry on the {BUSINESS_INFO.name}{' '}
+              When you submit a business enquiry on the {BUSINESS.name}{' '}
               website, we collect the commercial contact information you
               voluntarily provide, including your full name, company name,
               mobile number, optional email address, enquiry category,
@@ -45,9 +45,9 @@ export function PrivacyPolicyPage() {
               3. WhatsApp &amp; Direct Communication
             </h2>
             <p>
-              Choosing &ldquo;WhatsApp Us&rdquo; or &ldquo;Continue on
-              WhatsApp&rdquo; redirects you to WhatsApp to initiate a direct
-              business conversation with {BUSINESS_INFO.name}. Any messages
+              Choosing &ldquo;WhatsApp Us&rdquo; redirects you to WhatsApp to
+              initiate a direct
+              business conversation with {BUSINESS.name}. Any messages
               exchanged on WhatsApp are subject to WhatsApp&rsquo;s platform
               terms and privacy practices.
             </p>
@@ -74,20 +74,20 @@ export function PrivacyPolicyPage() {
             </h2>
             <p>
               For questions or requests concerning your submitted business
-              information, please contact {BUSINESS_INFO.name} at{' '}
+              information, please contact {BUSINESS.name} at{' '}
               <a
-                href={BUSINESS_INFO.contact.emailHref}
+                href={BUSINESS.contact.emailHref}
                 onClick={() =>
                   trackEvent('email_click', { placement: 'privacy_policy' })
                 }
                 className="text-forest font-semibold underline"
               >
-                {BUSINESS_INFO.contact.email}
+                {BUSINESS.contact.email}
               </a>{' '}
-              or call {BUSINESS_INFO.contact.primaryPhoneDisplay}.
+              or call {BUSINESS.contact.primaryPhoneDisplay}.
             </p>
             <p className="mt-2 text-sm">
-              Office Address: {BUSINESS_INFO.address.full}
+              Office Address: {BUSINESS.address.full}
             </p>
           </div>
         </div>

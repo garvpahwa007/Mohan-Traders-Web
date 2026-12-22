@@ -5,7 +5,7 @@ import {
   useContext,
   useState,
 } from 'react';
-import type { EnquiryType } from '@/config/siteContent';
+import { EnquiryType } from '@shared/enquiry';
 
 interface OpenModalOptions {
   defaultEnquiryType?: EnquiryType;

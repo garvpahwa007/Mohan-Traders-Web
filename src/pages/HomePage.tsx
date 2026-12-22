@@ -1,15 +1,10 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
-import {
-  HOME_SERVICES,
-  INDUSTRIES_SERVED,
-  MEDIA_ASSETS,
-  WHY_CHOOSE_BENEFITS,
-} from '@/config/siteContent';
+import { HOME_SERVICES, INDUSTRIES_SERVED, MEDIA_ASSETS, WHY_CHOOSE_BENEFITS } from '@/config/siteContent';
 import { CommercialImage } from '@/components/CommercialImage';
-import { FadeUp, ImageReveal } from '@/components/MotionPrimitives';
+import { FadeUp, ImageReveal, StaggerGroup, StaggerItem } from '@/components/MotionPrimitives';
+import { FeatureIcon } from '@/components/FeatureIcon';
 import { HomeHero } from '@/components/HomeHero';
-import { TrustStrip } from '@/components/TrustStrip';
 import { ProcessTimeline } from '@/components/ProcessTimeline';
 import { FaqAccordion } from '@/components/FaqAccordion';
 import { FinalCtaBanner } from '@/components/FinalCtaBanner';
@@ -18,9 +13,8 @@ export function HomePage() {
   return (
     <>
       <HomeHero />
-      <TrustStrip />
 
-      {/* About Mohan Traders — Clean Unobstructed Editorial Split */}
+      {/* About: editorial split */}
       <section id="about-preview" className="bg-ivory section-pad">
         <div className="container-site px-5 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
@@ -41,27 +35,23 @@ export function HomePage() {
             </ImageReveal>
 
             <FadeUp className="lg:col-span-6">
-              <p className="eyebrow text-forest-natural mb-3">
-                About Mohan Traders
-              </p>
+              <p className="eyebrow text-forest-natural mb-3">About Mohan Traders</p>
               <h2 className="heading-section font-heading font-bold text-forest-dark">
-                A Legacy of Trust. A Commitment to Trade.
+                A Sugar Desk Built on Straight Dealing
               </h2>
 
               <div className="mt-5 space-y-4 text-[15.5px] text-muted leading-relaxed">
                 <p>
-                  Operating from Purani Gud Mandi, Karnal, Haryana, Mohan
-                  Traders has more than 40 years of direct experience as sugar
-                  wholesalers in Karnal and North India.
+                  Mohan Traders is a sugar trading desk in Karnal, Haryana, with a long
+                  record in wholesale sugar markets across North India.
                 </p>
                 <p>
-                  We focus exclusively on sugar—serving as bulk sugar suppliers
-                  in Haryana handling wholesale trade, bulk sugar procurement,
-                  and institutional supply for industrial buyers.
+                  We deal in sugar only. Wholesale trade, bulk procurement from mills and
+                  institutional supply for industrial buyers are all handled by one desk.
                 </p>
                 <p>
-                  Our business is built on straight terms, timely follow-up, and
-                  long-term commercial relationships.
+                  Our business runs on clear terms, timely follow-up and long-term
+                  commercial relationships.
                 </p>
               </div>
 
@@ -79,7 +69,7 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Services Section — Editorial Photography Columns (No Boxed Cards) */}
+      {/* Services: image cards with icons */}
       <section className="bg-white section-pad">
         <div className="container-site px-5 sm:px-6 lg:px-8">
           <FadeUp className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12 pb-6 border-b border-border">
@@ -91,21 +81,21 @@ export function HomePage() {
             </div>
             <Link
               to="/sugar-trading-supply"
-              className="group inline-flex items-center gap-1.5 text-sm font-semibold text-forest hover:text-forest-dark whitespace-nowrap"
+              className="group inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-forest hover:text-forest-dark whitespace-nowrap"
             >
               <span>View all capabilities</span>
-              <ArrowRight className="w-4 h-4 text-gold transition-transform duration-200 group-hover:translate-x-1 shrink-0" />
+              <ArrowRight className="w-4 h-4 text-gold-text transition-transform duration-200 group-hover:translate-x-1 shrink-0" />
             </Link>
           </FadeUp>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-x-8 gap-y-12">
-            {HOME_SERVICES.map((service, idx) => (
-              <FadeUp key={service.id} delay={idx * 0.08}>
+          <StaggerGroup className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+            {HOME_SERVICES.map((service) => (
+              <StaggerItem key={service.id} className="h-full">
                 <Link
                   to={service.href}
-                  className="group flex flex-col h-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1"
+                  className="group flex flex-col h-full overflow-hidden rounded-[3px] border border-border bg-white transition duration-300 motion-safe:hover:-translate-y-1 hover:border-gold hover:shadow-[0_18px_40px_-24px_rgba(9,42,33,0.35)]"
                 >
-                  <div className="aspect-[3/2] w-full overflow-hidden bg-ivory rounded-[3px]">
+                  <div className="aspect-[3/2] w-full overflow-hidden bg-ivory">
                     <CommercialImage
                       src={service.image.src}
                       alt={service.image.alt}
@@ -114,36 +104,36 @@ export function HomePage() {
                       className={`w-full h-full object-cover ${service.image.objectPosition} transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105`}
                     />
                   </div>
-                  <div className="pt-5 pb-5 border-b border-border flex flex-col flex-1">
-                    <p className="text-xs font-semibold text-gold tracking-[0.1em] mb-1.5 tabular-nums">
-                      {service.number}
-                    </p>
-                    <h3 className="heading-card font-heading font-bold text-forest-dark group-hover:text-forest transition-colors">
+                  <div className="flex flex-col flex-1 p-6">
+                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-[3px] bg-ivory text-forest-natural transition-colors duration-300 group-hover:bg-forest group-hover:text-gold">
+                      <FeatureIcon name={service.icon} className="w-5 h-5" />
+                    </span>
+                    <h3 className="mt-4 heading-card font-heading font-bold text-forest-dark group-hover:text-forest transition-colors">
                       {service.title}
                     </h3>
                     <p className="mt-2 text-sm sm:text-[15px] text-muted leading-relaxed flex-1">
                       {service.description}
                     </p>
-                    <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-forest-dark group-hover:text-forest whitespace-nowrap">
+                    <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-forest-dark group-hover:text-forest whitespace-nowrap">
                       <span>Learn more</span>
-                      <ArrowRight className="w-4 h-4 text-gold transition-transform duration-200 group-hover:translate-x-1 shrink-0" />
+                      <ArrowRight className="w-4 h-4 text-gold-text transition-transform duration-200 group-hover:translate-x-1 shrink-0" />
                     </span>
                   </div>
                 </Link>
-              </FadeUp>
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerGroup>
         </div>
       </section>
 
-      {/* Why Choose Us — Single Authoritative Forest Green Band */}
+      {/* Why us: icon feature grid on the forest band */}
       <section className="bg-forest text-white section-pad">
         <div className="container-site px-5 sm:px-6 lg:px-8">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
             <FadeUp className="max-w-xl">
               <p className="eyebrow text-gold mb-2.5">Why Mohan Traders</p>
               <h2 className="heading-section font-heading font-bold text-white">
-                Built on Four Decades of Trade Experience
+                Why Buyers Work With Our Desk
               </h2>
             </FadeUp>
 
@@ -158,29 +148,23 @@ export function HomePage() {
             </FadeUp>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-8 border-t border-white/15 pt-10">
-            {WHY_CHOOSE_BENEFITS.map((item, idx) => (
-              <FadeUp
-                key={item.title}
-                delay={idx * 0.08}
-                className="pb-6 border-b border-white/12"
-              >
-                <p className="text-xs font-semibold text-gold tracking-[0.12em] mb-2.5 tabular-nums">
-                  {item.number}
-                </p>
-                <h3 className="font-heading text-lg font-bold text-white">
-                  {item.title}
-                </h3>
-                <p className="mt-2 text-sm text-white/75 leading-relaxed">
-                  {item.description}
-                </p>
-              </FadeUp>
+          <StaggerGroup className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+            {WHY_CHOOSE_BENEFITS.map((item) => (
+              <StaggerItem key={item.title} className="h-full">
+                <div className="h-full rounded-[3px] border border-white/15 bg-white/[0.03] p-6 transition duration-300 motion-safe:hover:-translate-y-0.5 hover:border-gold/70 hover:bg-white/[0.07]">
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-[3px] bg-white/10 text-gold">
+                    <FeatureIcon name={item.icon} className="w-5 h-5" />
+                  </span>
+                  <h3 className="mt-4 font-heading text-lg font-bold text-white">{item.title}</h3>
+                  <p className="mt-2 text-sm text-white/80 leading-relaxed">{item.description}</p>
+                </div>
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerGroup>
         </div>
       </section>
 
-      {/* Industries We Serve — Hairline Ledger Grid (No Boxed Icons / Hover Invert) */}
+      {/* Industries served: icon grid */}
       <section className="bg-white section-pad">
         <div className="container-site px-5 sm:px-6 lg:px-8">
           <FadeUp className="max-w-xl mb-10">
@@ -190,24 +174,25 @@ export function HomePage() {
             </h2>
           </FadeUp>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-10 border-t border-border">
-            {INDUSTRIES_SERVED.map((industry, idx) => (
-              <FadeUp key={industry.title} delay={idx * 0.08}>
-                <div className="py-6 border-b border-border">
-                  <h3 className="font-heading text-[17px] font-bold text-forest-dark">
-                    {industry.title}
-                  </h3>
-                  <p className="mt-1.5 text-sm text-muted leading-relaxed">
-                    {industry.description}
-                  </p>
+          <StaggerGroup className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+            {INDUSTRIES_SERVED.map((industry) => (
+              <StaggerItem key={industry.title} className="h-full">
+                <div className="flex h-full gap-4 rounded-[3px] border border-border p-5 transition duration-300 motion-safe:hover:-translate-y-0.5 hover:border-gold">
+                  <span className="shrink-0 inline-flex h-10 w-10 items-center justify-center rounded-[3px] bg-ivory text-forest-natural">
+                    <FeatureIcon name={industry.icon} className="w-5 h-5" />
+                  </span>
+                  <div>
+                    <h3 className="font-heading text-[17px] font-bold text-forest-dark">{industry.title}</h3>
+                    <p className="mt-1.5 text-sm text-muted leading-relaxed">{industry.description}</p>
+                  </div>
                 </div>
-              </FadeUp>
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerGroup>
         </div>
       </section>
 
-      {/* Business Process */}
+      {/* Business process */}
       <section className="bg-ivory section-pad border-t border-border">
         <div className="container-site px-5 sm:px-6 lg:px-8">
           <FadeUp className="max-w-xl mb-12">
@@ -221,7 +206,7 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Frequently Asked Questions */}
+      {/* Frequently asked questions */}
       <section className="bg-white section-pad border-t border-border">
         <div className="container-site px-5 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
@@ -231,15 +216,14 @@ export function HomePage() {
                 Common Trade Questions
               </h2>
               <p className="mt-3 text-sm sm:text-[15px] text-muted leading-relaxed">
-                Straightforward answers for bulk buyers, manufacturers, and
-                sugar mills.
+                Straightforward answers for bulk buyers, manufacturers, and sugar mills.
               </p>
               <Link
                 to="/contact-us"
-                className="mt-6 group inline-flex items-center gap-1.5 text-sm font-semibold text-forest hover:text-forest-dark whitespace-nowrap"
+                className="mt-6 group inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-forest hover:text-forest-dark whitespace-nowrap"
               >
                 <span>Contact our desk</span>
-                <ArrowRight className="w-4 h-4 text-gold transition-transform duration-200 group-hover:translate-x-1 shrink-0" />
+                <ArrowRight className="w-4 h-4 text-gold-text transition-transform duration-200 group-hover:translate-x-1 shrink-0" />
               </Link>
             </FadeUp>
 

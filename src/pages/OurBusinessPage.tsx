@@ -73,7 +73,7 @@ export function OurBusinessPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 border-t border-border">
                 {coordinationSteps.map((step) => (
                   <div key={step.number} className="py-5 border-b border-border">
-                    <p className="text-xs font-semibold text-gold tracking-[0.12em] mb-1.5 tabular-nums">
+                    <p className="text-xs font-semibold text-gold-text tracking-[0.12em] mb-1.5 tabular-nums">
                       {step.number}
                     </p>
                     <h3 className="font-heading text-base font-bold text-forest-dark">

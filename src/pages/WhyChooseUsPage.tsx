@@ -2,7 +2,8 @@ import { Link } from 'react-router-dom';
 import { MEDIA_ASSETS, WHY_CHOOSE_BENEFITS } from '@/config/siteContent';
 import { InnerPageHero } from '@/components/InnerPageHero';
 import { CommercialImage } from '@/components/CommercialImage';
-import { FadeUp, ImageReveal } from '@/components/MotionPrimitives';
+import { FadeUp, ImageReveal, StaggerGroup, StaggerItem } from '@/components/MotionPrimitives';
+import { FeatureIcon } from '@/components/FeatureIcon';
 import { FinalCtaBanner } from '@/components/FinalCtaBanner';
 
 export function WhyChooseUsPage() {
@@ -59,23 +60,23 @@ export function WhyChooseUsPage() {
             </ImageReveal>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-8 border-t border-border pt-10">
-            {WHY_CHOOSE_BENEFITS.map((pillar, idx) => (
-              <FadeUp key={pillar.title} delay={idx * 0.08}>
-                <div className="pb-6 border-b border-border h-full">
-                  <p className="text-xs font-semibold text-gold tracking-[0.12em] mb-2.5 tabular-nums">
-                    {pillar.number}
-                  </p>
-                  <h3 className="font-heading text-lg font-bold text-forest-dark">
+          <StaggerGroup className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 pt-10 border-t border-border">
+            {WHY_CHOOSE_BENEFITS.map((pillar) => (
+              <StaggerItem key={pillar.title} className="h-full">
+                <div className="h-full rounded-[3px] border border-border p-6 transition duration-300 motion-safe:hover:-translate-y-0.5 hover:border-gold">
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-[3px] bg-ivory text-forest-natural">
+                    <FeatureIcon name={pillar.icon} className="w-5 h-5" />
+                  </span>
+                  <h3 className="mt-4 font-heading text-lg font-bold text-forest-dark">
                     {pillar.title}
                   </h3>
                   <p className="mt-2 text-sm sm:text-[15px] text-muted leading-relaxed">
                     {pillar.description}
                   </p>
                 </div>
-              </FadeUp>
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerGroup>
         </div>
       </section>
 
