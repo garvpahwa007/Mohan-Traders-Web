@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import { MEDIA_ASSETS, type FeatureIconName } from '@/config/siteContent';
-import { EnquiryType } from '@shared/enquiry';
+import type { EnquiryType } from '@shared/enquiry';
 import { InnerPageHero } from '@/components/InnerPageHero';
 import { CommercialImage } from '@/components/CommercialImage';
 import { FadeUp, ImageReveal, StaggerGroup, StaggerItem } from '@/components/MotionPrimitives';

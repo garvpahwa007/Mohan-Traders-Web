@@ -39,18 +39,32 @@ export function CommercialImage({
     );
   }
 
+  // JPEG photos ship AVIF and WebP siblings (same name, see public/images).
+  // The browser picks the best supported format; the JPEG is the fallback.
+  const isJpeg = /\.jpe?g$/i.test(src);
+  const modernBase = src.replace(/\.jpe?g$/i, '');
+  // Phones get a 960px variant; larger screens get the full-size file.
+  // The full-size descriptor uses the image's real width (from MEDIA_ASSETS).
+  const fullWidth = width ?? 1376;
+  const srcSetFor = (ext: 'avif' | 'webp') =>
+    `${modernBase}-960.${ext} 960w, ${modernBase}.${ext} ${fullWidth}w`;
+
   return (
-    <img
-      src={src}
-      alt={alt}
-      width={width}
-      height={height}
-      loading={priority ? 'eager' : 'lazy'}
-      decoding={priority ? 'sync' : 'async'}
-      fetchPriority={priority ? 'high' : 'auto'}
-      referrerPolicy="no-referrer"
-      onError={() => setFailed(true)}
-      className={className}
-    />
+    <picture className="block w-full h-full">
+      {isJpeg && <source type="image/avif" srcSet={srcSetFor('avif')} sizes="100vw" />}
+      {isJpeg && <source type="image/webp" srcSet={srcSetFor('webp')} sizes="100vw" />}
+      <img
+        src={src}
+        alt={alt}
+        width={width}
+        height={height}
+        loading={priority ? 'eager' : 'lazy'}
+        decoding="async"
+        fetchPriority={priority ? 'high' : 'auto'}
+        referrerPolicy="no-referrer"
+        onError={() => setFailed(true)}
+        className={className}
+      />
+    </picture>
   );
 }

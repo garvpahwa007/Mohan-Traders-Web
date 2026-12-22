@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useEffect } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import {
   BrowserRouter,
   Route,
@@ -13,8 +13,7 @@ import {
 import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'framer-motion';
 import { buildJsonLdGraph, getSeoForPath } from '@/config/seo';
 import { trackPageView } from '@/lib/analytics';
-import { EnquiryModalProvider } from '@/components/EnquiryModalContext';
-import { EnquiryModal } from '@/components/EnquiryModal';
+import { EnquiryModalProvider, useEnquiryModal } from '@/components/EnquiryModalContext';
 import { Header } from '@/components/Header';
 import { ScrollProgress } from '@/components/ScrollProgress';
 import { Footer } from '@/components/Footer';
@@ -24,14 +23,95 @@ import { ConsentBanner } from '@/components/ConsentBanner';
 import { MOTION_EASE } from '@/components/MotionPrimitives';
 import { usePublicEnquiryConfig } from '@/components/TurnstileWidget';
 import { HomePage } from '@/pages/HomePage';
-import { AboutUsPage } from '@/pages/AboutUsPage';
-import { SugarTradingSupplyPage } from '@/pages/SugarTradingSupplyPage';
-import { OurBusinessPage } from '@/pages/OurBusinessPage';
-import { WhyChooseUsPage } from '@/pages/WhyChooseUsPage';
-import { ContactUsPage } from '@/pages/ContactUsPage';
-import { PrivacyPolicyPage } from '@/pages/PrivacyPolicyPage';
-import { ThankYouPage } from '@/pages/ThankYouPage';
-import { NotFoundPage } from '@/pages/NotFoundPage';
+
+// Route-level code splitting. The homepage is eager (it is the landing page);
+// every other route loads on demand, and idle time prefetches them.
+const loadAboutUsPage = () => import('@/pages/AboutUsPage');
+const loadSugarTradingSupplyPage = () => import('@/pages/SugarTradingSupplyPage');
+const loadOurBusinessPage = () => import('@/pages/OurBusinessPage');
+const loadWhyChooseUsPage = () => import('@/pages/WhyChooseUsPage');
+const loadContactUsPage = () => import('@/pages/ContactUsPage');
+const loadPrivacyPolicyPage = () => import('@/pages/PrivacyPolicyPage');
+const loadThankYouPage = () => import('@/pages/ThankYouPage');
+const loadNotFoundPage = () => import('@/pages/NotFoundPage');
+
+const AboutUsPage = lazy(() => loadAboutUsPage().then((m) => ({ default: m.AboutUsPage })));
+const SugarTradingSupplyPage = lazy(() => loadSugarTradingSupplyPage().then((m) => ({ default: m.SugarTradingSupplyPage })));
+const OurBusinessPage = lazy(() => loadOurBusinessPage().then((m) => ({ default: m.OurBusinessPage })));
+const WhyChooseUsPage = lazy(() => loadWhyChooseUsPage().then((m) => ({ default: m.WhyChooseUsPage })));
+const ContactUsPage = lazy(() => loadContactUsPage().then((m) => ({ default: m.ContactUsPage })));
+const PrivacyPolicyPage = lazy(() => loadPrivacyPolicyPage().then((m) => ({ default: m.PrivacyPolicyPage })));
+const ThankYouPage = lazy(() => loadThankYouPage().then((m) => ({ default: m.ThankYouPage })));
+const NotFoundPage = lazy(() => loadNotFoundPage().then((m) => ({ default: m.NotFoundPage })));
+const EnquiryModal = lazy(() =>
+  import('@/components/EnquiryModal').then((m) => ({ default: m.EnquiryModal }))
+);
+
+/** Reserves the main area while a route chunk loads, so the footer does not jump. */
+function RouteFallback() {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="min-h-[70vh] flex items-center justify-center"
+    >
+      <span className="sr-only">Loading page</span>
+      <span
+        aria-hidden="true"
+        className="h-8 w-8 rounded-full border-2 border-forest/20 border-t-forest animate-spin motion-reduce:animate-none"
+      />
+    </div>
+  );
+}
+
+/** Starts downloading the other routes once the browser is idle. */
+function usePrefetchRoutes() {
+  useEffect(() => {
+    const start = () => {
+      void loadAboutUsPage();
+      void loadSugarTradingSupplyPage();
+      void loadOurBusinessPage();
+      void loadWhyChooseUsPage();
+      void loadContactUsPage();
+      void loadPrivacyPolicyPage();
+      void loadThankYouPage();
+      void loadNotFoundPage();
+    };
+    // Wait until the page has loaded and the browser is idle, so prefetching
+    // never competes with the homepage's first paint or LCP image.
+    let cancelled = false;
+    const schedule = () => {
+      if (cancelled) return;
+      if (window.requestIdleCallback) window.requestIdleCallback(start, { timeout: 5000 });
+      else window.setTimeout(start, 3000);
+    };
+    const onLoad = () => window.setTimeout(schedule, 2500);
+    if (document.readyState === 'complete') onLoad();
+    else window.addEventListener('load', onLoad, { once: true });
+    return () => {
+      cancelled = true;
+      window.removeEventListener('load', onLoad);
+    };
+  }, []);
+}
+
+/**
+ * The enquiry form (and its validation code) loads the first time it opens.
+ * It stays mounted afterwards so its close animation still plays.
+ */
+function LazyEnquiryModal() {
+  const { isOpen } = useEnquiryModal();
+  const [wanted, setWanted] = useState(false);
+  useEffect(() => {
+    if (isOpen) setWanted(true);
+  }, [isOpen]);
+  if (!wanted) return null;
+  return (
+    <Suspense fallback={null}>
+      <EnquiryModal />
+    </Suspense>
+  );
+}
 
 function upsertMeta(attr: 'name' | 'property', key: string, content: string) {
   let el = document.querySelector(`meta[${attr}="${key}"]`);
@@ -107,26 +187,29 @@ function AnimatedRoutes() {
         exit={prefersReduced ? undefined : { opacity: 0 }}
         transition={{ duration: prefersReduced ? 0 : 0.2, ease: MOTION_EASE }}
       >
-        <Routes location={location}>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/about-us" element={<AboutUsPage />} />
-          <Route
-            path="/sugar-trading-supply"
-            element={<SugarTradingSupplyPage />}
-          />
-          <Route path="/our-business" element={<OurBusinessPage />} />
-          <Route path="/why-choose-us" element={<WhyChooseUsPage />} />
-          <Route path="/contact-us" element={<ContactUsPage />} />
-          <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
-          <Route path="/thank-you" element={<ThankYouPage />} />
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
+        <Suspense fallback={<RouteFallback />}>
+          <Routes location={location}>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/about-us" element={<AboutUsPage />} />
+            <Route
+              path="/sugar-trading-supply"
+              element={<SugarTradingSupplyPage />}
+            />
+            <Route path="/our-business" element={<OurBusinessPage />} />
+            <Route path="/why-choose-us" element={<WhyChooseUsPage />} />
+            <Route path="/contact-us" element={<ContactUsPage />} />
+            <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+            <Route path="/thank-you" element={<ThankYouPage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        </Suspense>
       </motion.div>
     </AnimatePresence>
   );
 }
 
 export default function App() {
+  usePrefetchRoutes();
   return (
     <MotionConfig reducedMotion="user">
       <BrowserRouter>
@@ -148,7 +231,7 @@ export default function App() {
             <BackToTopButton />
             <WhatsAppWidget />
             <ConsentBanner />
-            <EnquiryModal />
+            <LazyEnquiryModal />
           </div>
         </EnquiryModalProvider>
       </BrowserRouter>

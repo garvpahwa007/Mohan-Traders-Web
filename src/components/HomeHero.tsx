@@ -53,7 +53,7 @@ export function HomeHero() {
           loop
           playsInline
           preload="metadata"
-          poster={MEDIA_ASSETS.heroPoster.src}
+          poster={MEDIA_ASSETS.heroPoster.src.replace(/\.jpe?g$/i, '.avif')}
           aria-hidden="true"
           tabIndex={-1}
           onPlaying={() => setVideoPlaying(true)}

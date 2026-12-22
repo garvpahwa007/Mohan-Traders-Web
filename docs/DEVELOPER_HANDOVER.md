@@ -298,7 +298,9 @@ Other rules:
   not prefer reduced motion, and shows it only after `onPlaying`. A missing file leaves the poster
   (`MEDIA_ASSETS.heroPoster`, `public/images/hero-poster.jpg`) in place. The missing `.mp4` returns
   a plain 404 from the server, never HTML.
-- Phase 5 will address image compression and WebP/AVIF. Nothing has been converted yet.
+- Photos ship in three formats. Each JPEG in `public/images/` has `.webp` and `.avif` siblings,
+  plus `-960` versions for phones. `CommercialImage` renders them in a `<picture>` element. After
+  adding or replacing a photo, run `python3 scripts/optimize-images.py` (needs Pillow).
 - `test/assets.test.ts` checks that every referenced image exists and that the favicon set is present.
 
 ---

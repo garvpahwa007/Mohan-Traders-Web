@@ -183,7 +183,8 @@ function buildSeoHeadHtml(baseUrl: string, seo: RouteSeoMeta): string {
 
   if (seo.path === '/') {
     tags.push(
-      `<link rel="preload" as="image" href="${MEDIA_ASSETS.heroWarehouse.src}" fetchpriority="high" />`
+      // Preload the hero image the page actually paints (AVIF, same URL the <picture> picks).
+      `<link rel="preload" as="image" type="image/avif" href="${MEDIA_ASSETS.heroPoster.src.replace(/\.jpe?g$/i, '.avif')}" fetchpriority="high" />`
     );
   }
 

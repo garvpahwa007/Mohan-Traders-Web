@@ -13,6 +13,23 @@ import {defineConfig} from 'vite';
 export default defineConfig(() => {
   return {
     plugins: [react(), tailwindcss()],
+    build: {
+      // Vite 8 uses rolldownOptions (rollupOptions is its deprecated name).
+      // Vendor code is split so the homepage loads only what it needs and
+      // heavy forms/validation code loads with the enquiry modal.
+      rolldownOptions: {
+        output: {
+          manualChunks(id: string) {
+            if (!id.includes('node_modules')) return undefined;
+            // framer-motion imports React, and rolldown copies the CommonJS React build
+            // into any other chunk that imports it. Keeping React and framer-motion in one
+            // chunk leaves a single React instance (a separate motion chunk duplicated it).
+            if (/node_modules\/(react|react-dom|react-router|react-router-dom|scheduler|framer-motion|motion-dom|motion-utils)\//.test(id)) return 'vendor-react';
+            return undefined;
+          },
+        },
+      },
+    },
     // Pre-bundle pre-installed React hook libraries at boot so lazy discovery
     // with HMR disabled cannot split React across mismatched .vite/deps hashes.
     optimizeDeps: {
