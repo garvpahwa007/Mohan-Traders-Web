@@ -10,7 +10,7 @@ import {
   Routes,
   useLocation,
 } from 'react-router-dom';
-import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, LazyMotion, MotionConfig, domAnimation, m, useReducedMotion } from 'framer-motion';
 import { buildJsonLdGraph, getSeoForPath } from '@/config/seo';
 import { trackPageView } from '@/lib/analytics';
 import { EnquiryModalProvider, useEnquiryModal } from '@/components/EnquiryModalContext';
@@ -180,7 +180,7 @@ function AnimatedRoutes() {
 
   return (
     <AnimatePresence mode="wait" initial={false}>
-      <motion.div
+      <m.div
         key={location.pathname}
         initial={prefersReduced ? false : { opacity: 0 }}
         animate={{ opacity: 1 }}
@@ -203,7 +203,7 @@ function AnimatedRoutes() {
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </Suspense>
-      </motion.div>
+      </m.div>
     </AnimatePresence>
   );
 }
@@ -212,6 +212,7 @@ export default function App() {
   usePrefetchRoutes();
   return (
     <MotionConfig reducedMotion="user">
+      <LazyMotion features={domAnimation}>
       <BrowserRouter>
         <EnquiryModalProvider>
           <RouteMetaAndScroll />
@@ -235,6 +236,7 @@ export default function App() {
           </div>
         </EnquiryModalProvider>
       </BrowserRouter>
+      </LazyMotion>
     </MotionConfig>
   );
 }

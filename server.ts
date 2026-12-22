@@ -181,12 +181,7 @@ function buildSeoHeadHtml(baseUrl: string, seo: RouteSeoMeta): string {
     `<meta name="twitter:image:alt" content="${escapeHtml(SOCIAL_IMAGE.alt)}" />`
   );
 
-  if (seo.path === '/') {
-    tags.push(
-      // Preload the hero image the page actually paints (AVIF, same URL the <picture> picks).
-      `<link rel="preload" as="image" type="image/avif" href="${MEDIA_ASSETS.heroPoster.src.replace(/\.jpe?g$/i, '.avif')}" fetchpriority="high" />`
-    );
-  }
+  // The homepage hero image is preloaded by the pre-paint script in index.html.
 
   tags.push(`<script type="application/ld+json">${jsonLd}</script>`);
   return tags.join('\n    ');
@@ -213,7 +208,7 @@ function buildPrerenderMarkup(seo: RouteSeoMeta): string {
         .join('')}</ul>`
     : '';
 
-  return `<main data-seo-prerender="true">
+  return `<main data-seo-prerender="true" class="seo-prerender">
     <header><nav aria-label="Primary">${navLinks}</nav></header>
     <article>
       <h1>${escapeHtml(seo.prerenderHeading)}</h1>

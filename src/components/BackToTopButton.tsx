@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, m, useReducedMotion } from 'framer-motion';
 import { ArrowUp } from 'lucide-react';
 import { MOTION_EASE } from './MotionPrimitives';
 
@@ -26,7 +26,7 @@ export function BackToTopButton() {
   return (
     <AnimatePresence>
       {visible && (
-        <motion.button
+        <m.button
           type="button"
           onClick={handleClick}
           aria-label="Back to top"
@@ -38,7 +38,7 @@ export function BackToTopButton() {
           className="fixed bottom-[calc(4rem+env(safe-area-inset-bottom))] right-4 md:bottom-[82px] md:right-[28px] z-30 w-11 h-11 rounded-[3px] bg-white text-forest-dark border border-input-border shadow-sm hover:bg-forest hover:text-gold hover:border-forest transition-colors flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"
         >
           <ArrowUp className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
-        </motion.button>
+        </m.button>
       )}
     </AnimatePresence>
   );

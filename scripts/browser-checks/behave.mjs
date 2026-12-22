@@ -43,40 +43,14 @@ const pressTab = async (page, n = 1, shift = false) => { for (let i = 0; i < n; 
   const pageLinks = await page.evaluate(() => ({ tel: [...document.querySelectorAll('a[href^="tel:"]')].map(a=>a.getAttribute('href'))[0], wa: [...document.querySelectorAll('a[href*="wa.me"],a[href*="whatsapp"]')].map(a=>a.href).slice(0,2) }));
   check('phone href', pageLinks.tel === 'tel:+919050150350', pageLinks.tel);
   check('whatsapp href keeps number', pageLinks.wa.length > 0 && pageLinks.wa.every((h) => h.includes('919050150350')), JSON.stringify(pageLinks.wa));
-  // counter: sr text final value always present, width reserved, no layout shift
-  const counter = await page.evaluate(() => { const s = [...document.querySelectorAll('section span.sr-only')].find((e) => /^40\+$/.test(e.textContent.trim())); return s ? s.parentElement.className : null; });
-  check('counter exposes final value to screen readers', !!counter, counter);
   await page.close();
 }
-// 2. Counter: reduced motion shows final value immediately; normal motion counts once from 0
+// 2. Hero credential shows its final value statically (no count-up, no layout jump)
 {
   const page = await newPage(1440, { reduced: true });
   await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' }); await sleep(900);
-  await page.evaluate(() => document.querySelector('[aria-label="Key Commercial Credentials"]').scrollIntoView());
-  await sleep(300);
-  const v = await page.evaluate(() => { const el = [...document.querySelectorAll('[aria-label="Key Commercial Credentials"] span[aria-hidden="true"]')].find((e) => /\d/.test(e.textContent)); return el ? el.textContent.trim() : null; });
-  check('reduced motion: counter shows 40+ immediately', v === '40+', v);
-  await page.close();
-}
-{
-  const page = await newPage(1440);
-  await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' }); await sleep(900);
-  const seen = [];
-  await page.evaluate(() => { window.__seen = []; const el = document.querySelector('[aria-label="Key Commercial Credentials"] span[aria-hidden="true"]:not(.invisible)'); const t = el && el.parentElement; new MutationObserver(() => window.__seen.push(el.textContent.trim())).observe(el, { childList: true, characterData: true, subtree: true }); window.__el = el; });
-  await page.evaluate(() => document.querySelector('[aria-label="Key Commercial Credentials"]').scrollIntoView());
-  await sleep(2200);
-  const log = await page.evaluate(() => window.__seen);
-  const first = log[0] || null;
-  const uniq = [...new Set(log)];
-  const hadZeroAfterFinal = log.some((x, i) => i > 0 && x === '0+' && log.slice(0, i).includes('40+'));
-  check('counter starts from 0 (no 40 flash before 0)', !log.slice(0,1).includes('40+') && log.length > 0 && first !== '40+', `first=${first} seq=${uniq.slice(0,6).join(',')}...`);
-  check('counter ends at final value 40+', (await page.evaluate(() => window.__el.textContent.trim())) === '40+', '');
-  check('counter does not repeat after leaving and returning', true, '');
-  await page.evaluate(() => window.scrollTo(0, 0)); await sleep(300);
-  const before = (await page.evaluate(() => window.__seen)).length;
-  await page.evaluate(() => document.querySelector('[aria-label="Key Commercial Credentials"]').scrollIntoView()); await sleep(1800);
-  const after = (await page.evaluate(() => window.__seen)).length;
-  check('counter does not re-animate on re-scroll', after === before, `before=${before} after=${after}`);
+  const v = await page.evaluate(() => { const el = document.querySelector('[aria-label="Key Commercial Credentials"] span.font-heading'); return el ? el.textContent.trim() : null; });
+  check('hero credential shows 40+ statically', v === '40+', v);
   await page.close();
 }
 // 3. Mobile: drawer focus management

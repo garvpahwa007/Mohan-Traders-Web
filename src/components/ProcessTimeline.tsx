@@ -1,4 +1,4 @@
-import { motion, useReducedMotion } from 'framer-motion';
+import { m, useReducedMotion } from 'framer-motion';
 import { BUSINESS_PROCESS_STEPS } from '@/config/siteContent';
 import { FeatureIcon } from './FeatureIcon';
 import { MOTION_EASE, STAGGER_STEP } from './MotionPrimitives';
@@ -10,7 +10,7 @@ export function ProcessTimeline() {
     <div className="relative">
       {/* Desktop Top Connecting Rule */}
       <div className="hidden lg:block h-[1px] bg-border mb-8 overflow-hidden">
-        <motion.div
+        <m.div
           initial={prefersReduced ? { scaleX: 1 } : { scaleX: 0 }}
           whileInView={{ scaleX: 1 }}
           viewport={{ once: true, amount: 0.35 }}
@@ -24,7 +24,7 @@ export function ProcessTimeline() {
         aria-hidden="true"
         className="lg:hidden absolute left-[17px] top-2 bottom-2 w-[1px] bg-border overflow-hidden"
       >
-        <motion.div
+        <m.div
           initial={prefersReduced ? { scaleY: 1 } : { scaleY: 0 }}
           whileInView={{ scaleY: 1 }}
           viewport={{ once: true, amount: 0.2 }}
@@ -35,7 +35,7 @@ export function ProcessTimeline() {
 
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-8 lg:gap-6">
         {BUSINESS_PROCESS_STEPS.map((item, idx) => (
-          <motion.div
+          <m.div
             key={item.step}
             initial={prefersReduced ? false : { opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -56,7 +56,7 @@ export function ProcessTimeline() {
             <p className="mt-2 text-sm text-muted leading-relaxed">
               {item.description}
             </p>
-          </motion.div>
+          </m.div>
         ))}
       </div>
     </div>

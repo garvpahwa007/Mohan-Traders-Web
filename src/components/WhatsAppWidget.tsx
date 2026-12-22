@@ -1,4 +1,4 @@
-import { motion, useReducedMotion } from 'framer-motion';
+import { m, useReducedMotion } from 'framer-motion';
 import { Phone } from 'lucide-react';
 import { BUSINESS } from '@shared/business';
 import { buildWhatsAppUrl } from '@shared/business';
@@ -24,7 +24,7 @@ export function WhatsAppWidget() {
   return (
     <>
       {/* Desktop-only floating WhatsApp action (no duplicate button on mobile) */}
-      <motion.aside
+      <m.aside
         aria-label="WhatsApp Us"
         initial={prefersReduced ? false : { opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
@@ -46,7 +46,7 @@ export function WhatsAppWidget() {
         >
           <WhatsAppIcon className="w-5 h-5" />
         </a>
-      </motion.aside>
+      </m.aside>
 
       {/* Mobile sticky contact bar with iPhone safe-area inset & 48px touch targets */}
       <nav

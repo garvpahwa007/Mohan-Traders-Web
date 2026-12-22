@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { postEnquiry } from '@/lib/enquirySubmit';
 import { enquiryFormSchema, type EnquiryFormValues } from '@shared/enquiry';
 import { Link, useNavigate } from 'react-router-dom';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, m, useReducedMotion } from 'framer-motion';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { X, Loader2, AlertCircle } from 'lucide-react';
@@ -191,7 +191,7 @@ export function EnquiryModal() {
   return (
     <AnimatePresence>
       {isOpen && (
-        <motion.div
+        <m.div
           ref={overlayRef}
           className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-6 bg-forest-dark/65"
           initial={{ opacity: 0 }}
@@ -205,7 +205,7 @@ export function EnquiryModal() {
           aria-modal="true"
           aria-labelledby="enquiry-modal-title"
         >
-          <motion.div
+          <m.div
             ref={modalRef}
             initial={prefersReduced ? false : { opacity: 0, scale: 0.96, y: 16 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -493,8 +493,8 @@ export function EnquiryModal() {
                 </div>
               </form>
             </div>
-          </motion.div>
-        </motion.div>
+          </m.div>
+        </m.div>
       )}
     </AnimatePresence>
   );

@@ -1,5 +1,5 @@
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { motion, useInView, useReducedMotion } from 'framer-motion';
+import { m, useInView, useReducedMotion } from 'framer-motion';
 
 interface RevealProps {
   children: ReactNode;
@@ -33,7 +33,7 @@ export function FadeUp({ children, delay = 0, className = '' }: RevealProps) {
   }
 
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 0, y: isSmall ? 12 : 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.08 }}
@@ -45,7 +45,7 @@ export function FadeUp({ children, delay = 0, className = '' }: RevealProps) {
       className={className}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -59,7 +59,7 @@ export function ImageReveal({ children, delay = 0, className = '' }: RevealProps
 
   if (isSmall) {
     return (
-      <motion.div
+      <m.div
         initial={{ opacity: 0 }}
         whileInView={{ opacity: 1 }}
         viewport={{ once: true, amount: 0.08 }}
@@ -67,12 +67,12 @@ export function ImageReveal({ children, delay = 0, className = '' }: RevealProps
         className={className}
       >
         {children}
-      </motion.div>
+      </m.div>
     );
   }
 
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 0, clipPath: 'inset(3% 0% 0% 0%)', scale: 1.02 }}
       whileInView={{ opacity: 1, clipPath: 'inset(0% 0% 0% 0%)', scale: 1 }}
       viewport={{ once: true, amount: 0.15 }}
@@ -80,7 +80,7 @@ export function ImageReveal({ children, delay = 0, className = '' }: RevealProps
       className={className}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -96,7 +96,7 @@ export function StaggerGroup({ children, className = '' }: { children: ReactNode
   }
 
   return (
-    <motion.div
+    <m.div
       className={className}
       initial="hidden"
       whileInView="show"
@@ -104,7 +104,7 @@ export function StaggerGroup({ children, className = '' }: { children: ReactNode
       variants={{ hidden: {}, show: { transition: { staggerChildren: 0.09 } } }}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -116,7 +116,7 @@ export function StaggerItem({ children, className = '' }: { children: ReactNode;
   }
 
   return (
-    <motion.div
+    <m.div
       className={className}
       variants={{
         hidden: { opacity: 0, y: 18 },
@@ -124,7 +124,7 @@ export function StaggerItem({ children, className = '' }: { children: ReactNode;
       }}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }
 

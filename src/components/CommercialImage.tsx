@@ -43,11 +43,11 @@ export function CommercialImage({
   // The browser picks the best supported format; the JPEG is the fallback.
   const isJpeg = /\.jpe?g$/i.test(src);
   const modernBase = src.replace(/\.jpe?g$/i, '');
-  // Phones get a 960px variant; larger screens get the full-size file.
+  // Phones get a 1200px variant (covers ~1080 device px); larger screens get the full-size file.
   // The full-size descriptor uses the image's real width (from MEDIA_ASSETS).
   const fullWidth = width ?? 1376;
   const srcSetFor = (ext: 'avif' | 'webp') =>
-    `${modernBase}-960.${ext} 960w, ${modernBase}.${ext} ${fullWidth}w`;
+    `${modernBase}-1200.${ext} 1200w, ${modernBase}.${ext} ${fullWidth}w`;
 
   return (
     <picture className="block w-full h-full">

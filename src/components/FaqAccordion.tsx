@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, m, useReducedMotion } from 'framer-motion';
 import { Plus } from 'lucide-react';
 import { FAQ_ITEMS } from '@/config/siteContent';
 import { MOTION_EASE } from './MotionPrimitives';
@@ -33,19 +33,19 @@ export function FaqAccordion() {
                 <span className="font-heading text-[15.5px] sm:text-[17px] leading-snug font-semibold text-forest-dark group-hover:text-forest transition-colors">
                   {item.question}
                 </span>
-                <motion.span
+                <m.span
                   animate={{ rotate: isOpen ? 45 : 0 }}
                   transition={{ duration: prefersReduced ? 0 : 0.22, ease: MOTION_EASE }}
                   className="shrink-0 w-8 h-8 flex items-center justify-center text-forest-dark/70 group-hover:text-forest transition-colors"
                 >
                   <Plus className="w-5 h-5" strokeWidth={1.6} aria-hidden="true" />
-                </motion.span>
+                </m.span>
               </button>
             </h3>
 
             <AnimatePresence initial={false}>
               {isOpen && (
-                <motion.div
+                <m.div
                   id={panelId}
                   role="region"
                   aria-labelledby={buttonId}
@@ -61,7 +61,7 @@ export function FaqAccordion() {
                   <p className="pb-5 pr-2 sm:pr-8 text-muted text-[14.5px] sm:text-[15px] leading-relaxed">
                     {item.answer}
                   </p>
-                </motion.div>
+                </m.div>
               )}
             </AnimatePresence>
           </div>

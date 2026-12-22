@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, m, useReducedMotion } from 'framer-motion';
 import { Phone, X } from 'lucide-react';
 import { NAV_LINKS } from '@/config/siteContent';
 import { BUSINESS } from '@shared/business';
@@ -130,12 +130,7 @@ export function Header() {
                 >
                   {link.label}
                   {isActive && (
-                    <motion.span
-                      layoutId="active-nav-underline"
-                      transition={{
-                        duration: prefersReduced ? 0 : 0.26,
-                        ease: [0.22, 1, 0.36, 1],
-                      }}
+                    <span
                       aria-hidden="true"
                       className="absolute inset-x-0 bottom-0 h-[2px] bg-forest"
                     />
@@ -176,7 +171,7 @@ export function Header() {
             >
               <span className="sr-only">Menu</span>
               <span className="relative w-5 h-3.5 block" aria-hidden="true">
-                <motion.span
+                <m.span
                   animate={
                     mobileOpen
                       ? { rotate: 45, y: 6 }
@@ -185,12 +180,12 @@ export function Header() {
                   transition={{ duration: prefersReduced ? 0 : 0.22, ease: [0.22, 1, 0.36, 1] }}
                   className="absolute left-0 top-0 block h-[1.75px] w-5 bg-forest-dark origin-center"
                 />
-                <motion.span
+                <m.span
                   animate={mobileOpen ? { opacity: 0, scaleX: 0.4 } : { opacity: 1, scaleX: 1 }}
                   transition={{ duration: prefersReduced ? 0 : 0.16 }}
                   className="absolute left-0 top-[6px] block h-[1.75px] w-5 bg-forest-dark origin-center"
                 />
-                <motion.span
+                <m.span
                   animate={
                     mobileOpen
                       ? { rotate: -45, y: -6 }
@@ -208,7 +203,7 @@ export function Header() {
       {/* Mobile Slide-Over Panel */}
       <AnimatePresence>
         {mobileOpen && (
-          <motion.div
+          <m.div
             ref={overlayRef}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -219,7 +214,7 @@ export function Header() {
               if (e.target === e.currentTarget) setMobileOpen(false);
             }}
           >
-            <motion.aside
+            <m.aside
               ref={drawerRef}
               id="mobile-navigation-drawer"
               initial={prefersReduced ? false : { x: '100%' }}
@@ -252,7 +247,7 @@ export function Header() {
                           : pathname.startsWith(link.href);
 
                       return (
-                        <motion.div
+                        <m.div
                           key={link.href}
                           initial={prefersReduced ? false : { opacity: 0, x: 10 }}
                           animate={{ opacity: 1, x: 0 }}
@@ -272,7 +267,7 @@ export function Header() {
                               <span className="w-1.5 h-1.5 bg-gold rounded-full" aria-hidden="true" />
                             )}
                           </Link>
-                        </motion.div>
+                        </m.div>
                       );
                     }
                   )}
@@ -305,8 +300,8 @@ export function Header() {
                   <span>WhatsApp Us</span>
                 </a>
               </div>
-            </motion.aside>
-          </motion.div>
+            </m.aside>
+          </m.div>
         )}
       </AnimatePresence>
     </>

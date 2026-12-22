@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { useReducedMotion } from 'framer-motion';
 import { ArrowUpRight, MapPin, Truck, Wheat } from 'lucide-react';
 import { HERO_VIDEO_SRC, MEDIA_ASSETS } from '@/config/siteContent';
 import { buildWhatsAppUrl } from '@shared/business';
 import { trackEvent } from '@/lib/analytics';
 import { CommercialImage } from './CommercialImage';
 import { useEnquiryModal } from './EnquiryModalContext';
-import { CountUpNumber, MOTION_EASE } from './MotionPrimitives';
 import { WhatsAppIcon } from './WhatsAppWidget';
 
 // Gradient keeps the text side dark enough for WCAG AA (4.5:1) at every width.
@@ -69,39 +68,27 @@ export function HomeHero() {
 
       <div className="relative z-10 container-site w-full px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
         <div className="max-w-[640px]">
-          <motion.p
-            initial={prefersReduced ? false : { opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, ease: MOTION_EASE }}
+          <p
             className="eyebrow text-gold mb-4"
           >
             Karnal, Haryana · Sugar Trading &amp; Supply
-          </motion.p>
+          </p>
 
-          <motion.h1
+          <h1
             id="hero-heading"
-            initial={prefersReduced ? false : { opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.06, ease: MOTION_EASE }}
             className="heading-hero font-heading font-bold text-white"
           >
             B2B Sugar Trading &amp; Bulk Supply from Karnal
-          </motion.h1>
+          </h1>
 
-          <motion.p
-            initial={prefersReduced ? false : { opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.16, ease: MOTION_EASE }}
+          <p
             className="mt-5 max-w-[520px] text-[15.5px] sm:text-[17px] text-white/90 leading-relaxed"
           >
             Wholesale sugar, mill-based procurement and truckload supply for
             commercial, industrial and institutional buyers.
-          </motion.p>
+          </p>
 
-          <motion.div
-            initial={prefersReduced ? false : { opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, delay: 0.24, ease: MOTION_EASE }}
+          <div
             className="mt-7 sm:mt-8 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 sm:gap-3.5"
           >
             <button
@@ -136,18 +123,15 @@ export function HomeHero() {
               <WhatsAppIcon className="w-4 h-4 text-gold shrink-0" />
               <span>WhatsApp Us</span>
             </a>
-          </motion.div>
+          </div>
 
-          <motion.ul
-            initial={prefersReduced ? false : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.5, delay: 0.34 }}
+          <ul
             aria-label="Key Commercial Credentials"
             className="mt-9 grid grid-cols-2 sm:flex sm:flex-wrap gap-x-6 gap-y-4 border-t border-white/20 pt-6 text-[13.5px] text-white/90"
           >
             <li className="flex items-center gap-2.5">
               <span className="font-heading text-[22px] font-bold leading-none text-gold tabular-nums">
-                <CountUpNumber target={40} suffix="+" />
+                40+
               </span>
               <span className="leading-snug">Years in sugar trade</span>
             </li>
@@ -163,7 +147,7 @@ export function HomeHero() {
               <Truck className="w-4 h-4 text-gold shrink-0" strokeWidth={1.75} aria-hidden="true" />
               <span>Truckload &amp; institutional orders</span>
             </li>
-          </motion.ul>
+          </ul>
         </div>
       </div>
     </section>

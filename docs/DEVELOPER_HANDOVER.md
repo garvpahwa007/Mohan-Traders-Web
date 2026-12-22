@@ -298,8 +298,15 @@ Other rules:
   not prefer reduced motion, and shows it only after `onPlaying`. A missing file leaves the poster
   (`MEDIA_ASSETS.heroPoster`, `public/images/hero-poster.jpg`) in place. The missing `.mp4` returns
   a plain 404 from the server, never HTML.
+- Homepage first paint: `index.html` contains a static copy of the hero (classes and sizes
+  mirror `HomeHero.tsx`). A synchronous script in `<head>` sets `data-route` before paint: the
+  shell shows only on `/`, the SEO prerender text is visually hidden there (it stays in the DOM for
+  crawlers), and the hero image preload is added only on `/`. When the hero design changes, update
+  both `HomeHero.tsx` and the shell in `index.html`, then check CLS = 0.
+- Motion uses `LazyMotion` with `domAnimation` and `m.*` components. Do not import `motion` from
+  framer-motion or use `layoutId`, `drag` or `layout` props without switching to `domMax`.
 - Photos ship in three formats. Each JPEG in `public/images/` has `.webp` and `.avif` siblings,
-  plus `-960` versions for phones. `CommercialImage` renders them in a `<picture>` element. After
+  plus `-1200` versions for phones. `CommercialImage` renders them in a `<picture>` element. After
   adding or replacing a photo, run `python3 scripts/optimize-images.py` (needs Pillow).
 - `test/assets.test.ts` checks that every referenced image exists and that the favicon set is present.
 
