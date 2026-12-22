@@ -128,7 +128,7 @@ export function ContactUsPage() {
 
               <div className="bg-white border border-border rounded-[4px] overflow-hidden">
                 <iframe
-                  title="Mohan Traders — Purani Gud Mandi, Karnal, Haryana, India"
+                  title={`Mohan Traders — ${BUSINESS.address.full}`}
                   src={BUSINESS.contact.mapsEmbedUrl}
                   loading="lazy"
                   referrerPolicy="no-referrer-when-downgrade"
@@ -136,7 +136,7 @@ export function ContactUsPage() {
                 />
                 <div className="px-4 py-3 flex items-center justify-between bg-white border-t border-border">
                   <span className="text-xs text-muted">
-                    Purani Gud Mandi, Karnal
+                    {BUSINESS.address.short}
                   </span>
                   <a
                     href={BUSINESS.contact.mapsDirectionsUrl}

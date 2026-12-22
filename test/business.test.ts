@@ -32,20 +32,24 @@ describe('shared business configuration', () => {
   });
 
   test('address values and display formats', () => {
-    assert.equal(BUSINESS.address.full, 'Purani Gud Mandi, Karnal, Haryana, India');
-    assert.equal(BUSINESS.address.short, 'Purani Gud Mandi, Karnal, Haryana');
+    assert.equal(BUSINESS.address.full, 'Gur Mandi Road, Chaura Bazar, Karnal, Haryana 132001, India');
+    assert.equal(BUSINESS.address.short, 'Gur Mandi Road, Chaura Bazar, Karnal');
     assert.equal(BUSINESS.address.countryCode, 'IN');
   });
 
-  test('Google Maps links are derived to the exact published URLs', () => {
+  test('Google Maps links point at the verified Mohan Traders location', () => {
     assert.equal(
       BUSINESS.contact.mapsEmbedUrl,
-      'https://maps.google.com/maps?q=Purani+Gud+Mandi,+Karnal,+Haryana,+India&t=&z=15&ie=UTF8&iwloc=&output=embed'
+      'https://maps.google.com/maps?q=29.6842718,76.9893668&z=17&output=embed'
     );
-    assert.equal(
-      BUSINESS.contact.mapsDirectionsUrl,
-      'https://www.google.com/maps/search/?api=1&query=Purani+Gud+Mandi+Karnal+Haryana+India'
+    assert.ok(
+      BUSINESS.contact.mapsDirectionsUrl.startsWith(
+        'https://www.google.com/maps/place/Mohan+Traders/@29.6839597,76.9887173'
+      )
     );
+    assert.equal(BUSINESS.address.postalCode, '132001');
+    assert.equal(BUSINESS.address.latitude, 29.6842718);
+    assert.equal(BUSINESS.address.longitude, 76.9893668);
   });
 
   test('experience claims are unchanged', () => {

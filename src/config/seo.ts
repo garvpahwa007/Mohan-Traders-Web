@@ -130,7 +130,7 @@ export const PAGE_SEO: Record<string, RouteSeoMeta> = {
     label: 'Contact Us',
     title: 'Contact Mohan Traders | Sugar Suppliers in Karnal, Haryana',
     description:
-      `Contact Mohan Traders, sugar suppliers in Karnal at Purani Gud Mandi, Haryana. Call ${BUSINESS.contact.primaryPhoneDisplay} or send a bulk sugar enquiry to our trading desk.`,
+      `Contact Mohan Traders, sugar suppliers in Karnal at ${BUSINESS.address.line1}, Haryana. Call ${BUSINESS.contact.primaryPhoneDisplay} or send a bulk sugar enquiry to our trading desk.`,
     robots: 'index, follow',
     priority: '0.9',
     changefreq: 'monthly',

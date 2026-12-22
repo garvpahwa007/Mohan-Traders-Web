@@ -109,9 +109,9 @@ is example se mat badlein.
 - **Kya na badlein:** Address ka kuch hissa pages ke text mein seedha likha hai, isliye yeh jagah bhi badlein:
   - `src/components/Footer.tsx` (line ~21 aur ~93, map ka title)
   - `src/pages/ContactUsPage.tsx` (line ~131 aur ~139)
-  - `src/config/seo.ts` (Contact page ka description, aur "Purani Gud Mandi" wale kuch jagah)
+  - `src/config/seo.ts` (Contact page ka description, aur "Gur Mandi Road, Chaura Bazar" wale kuch jagah)
 
-  Yeh kaam developer se karwana behtar hai. Agar aap khud karein, toh `Ctrl+F` se "Purani Gud Mandi" search karke sab jagah badlein.
+  Yeh kaam developer se karwana behtar hai. Agar aap khud karein, toh `Ctrl+F` se "Gur Mandi Road, Chaura Bazar" search karke sab jagah badlein.
 - **Verify:** Map (contact page) naye address par dikhe. Footer aur contact page par address match karein.
 
 #### A6a. Hero video aur poster (homepage ka upar wala video)

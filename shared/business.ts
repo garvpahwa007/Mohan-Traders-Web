@@ -22,15 +22,22 @@
 const PRIMARY_PHONE_E164 = '+919050150350';
 const ALT_PHONE_E164 = '+919255408855';
 
-const FULL_ADDRESS = 'Purani Gud Mandi, Karnal, Haryana, India';
+const FULL_ADDRESS = 'Gur Mandi Road, Chaura Bazar, Karnal, Haryana 132001, India';
 
 const ADDRESS = {
-  line1: 'Purani Gud Mandi',
+  line1: 'Gur Mandi Road, Chaura Bazar',
   city: 'Karnal',
   state: 'Haryana',
+  postalCode: '132001',
   country: 'India',
   countryCode: 'IN',
+  latitude: 29.6842718,
+  longitude: 76.9893668,
 } as const;
+
+/** Verified Google Maps place for Mohan Traders (opens the place with directions). */
+const GOOGLE_MAPS_PLACE_URL =
+  'https://www.google.com/maps/place/Mohan+Traders/@29.6839597,76.9887173,239m/data=!3m1!1e3!4m15!1m8!3m7!1s0x390e7017b369a263:0x7489bb76a324359a!2sGur+Mandi+Rd,+Chaura+Bazar+New,+Karnal,+Haryana+132001,+India!3b1!8m2!3d29.6844333!4d76.9893106!16s%2Fg%2F11jh3gbwbz!3m5!1s0x390e71004d57b6db:0x9fae699483474538!8m2!3d29.6842718!4d76.9893668!16s%2Fg%2F11z_flxzgg?hl=en-US&entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D';
 
 export const BUSINESS = {
   name: 'Mohan Traders',
@@ -47,15 +54,19 @@ export const BUSINESS = {
     'Karnal-based B2B sugar trading house offering wholesale sugar trading, bulk procurement, mill-based sourcing, and institutional supply.',
 
   address: {
+    placeName: 'Mohan Traders',
     line1: ADDRESS.line1,
     city: ADDRESS.city,
     state: ADDRESS.state,
+    postalCode: ADDRESS.postalCode,
     country: ADDRESS.country,
     countryCode: ADDRESS.countryCode,
+    latitude: ADDRESS.latitude,
+    longitude: ADDRESS.longitude,
     /** Human-readable full address (used in footer and contact copy). */
     full: FULL_ADDRESS,
-    /** Short form used in the header utility bar. */
-    short: `${ADDRESS.line1}, ${ADDRESS.city}, ${ADDRESS.state}`,
+    /** Short form for compact labels, e.g. map titles. */
+    short: `${ADDRESS.line1}, ${ADDRESS.city}`,
   },
 
   contact: {
@@ -70,10 +81,10 @@ export const BUSINESS = {
     /** Public business email. Enquiries are delivered to this address by default. */
     email: 'mohantraderskarnal@gmail.com',
     emailHref: 'mailto:mohantraderskarnal@gmail.com',
-    /** Google Maps embed (iframe) URL, derived from the full address. */
-    mapsEmbedUrl: `https://maps.google.com/maps?q=${mapsQuery(FULL_ADDRESS, ',+')}&t=&z=15&ie=UTF8&iwloc=&output=embed`,
-    /** Google Maps directions link, derived from the full address. */
-    mapsDirectionsUrl: `https://www.google.com/maps/search/?api=1&query=${mapsQuery(FULL_ADDRESS, '+')}`,
+    /** Google Maps embed (iframe) URL, centred on the verified coordinates. */
+    mapsEmbedUrl: `https://maps.google.com/maps?q=${ADDRESS.latitude},${ADDRESS.longitude}&z=17&output=embed`,
+    /** Google Maps place link (verified Mohan Traders listing). */
+    mapsDirectionsUrl: GOOGLE_MAPS_PLACE_URL,
   },
 } as const;
 
@@ -108,17 +119,6 @@ export function formatIndianPhone(e164: string): string {
 /** "+919050150350" -> "tel:+919050150350". */
 export function telHref(e164: string): string {
   return `tel:${e164}`;
-}
-
-/**
- * Google Maps query from a comma-separated address. Spaces become "+".
- * `joiner` sets how the comma-separated parts are joined.
- */
-function mapsQuery(address: string, joiner: string): string {
-  return address
-    .split(', ')
-    .map((part) => part.trim().replace(/ /g, '+'))
-    .join(joiner);
 }
 
 // ---------------------------------------------------------------------------

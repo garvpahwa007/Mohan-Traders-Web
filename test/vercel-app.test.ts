@@ -117,14 +117,11 @@ describe('Vercel configuration', () => {
     assert.ok(fs.existsSync(path.join(repoRoot, 'api', 'index.ts')));
   });
 
-  test('API, robots, sitemap and page routes all reach the same function', () => {
-    const sources = vercel.rewrites.map((r) => r.source);
-    assert.ok(sources.includes('/api/(.*)'));
-    assert.ok(sources.includes('/robots.txt'));
-    assert.ok(sources.includes('/sitemap.xml'));
-    assert.ok(sources.includes('/(.*)'));
-    for (const rule of vercel.rewrites) {
-      assert.equal(rule.destination, '/api/index');
-    }
+  test('API, robots and sitemap reach the function; SPA routes fall back to index.html', () => {
+    const destinationFor = new Map(vercel.rewrites.map((r) => [r.source, r.destination]));
+    assert.equal(destinationFor.get('/api/(.*)'), '/api/index');
+    assert.equal(destinationFor.get('/robots.txt'), '/api/index');
+    assert.equal(destinationFor.get('/sitemap.xml'), '/api/index');
+    assert.equal(destinationFor.get('/(.*)'), '/index.html');
   });
 });

@@ -18,7 +18,7 @@ export function Footer() {
             <BrandLogo variant="light" />
             <p className="text-sm text-white/75 leading-relaxed max-w-xs">
               Wholesale sugar trading, bulk procurement, and institutional
-              supply from Purani Gud Mandi, Karnal, Haryana.
+              supply from {BUSINESS.address.line1}, {BUSINESS.address.city}, {BUSINESS.address.state}.
             </p>
             <p className="text-[11px] font-semibold tracking-[0.14em] uppercase text-gold pt-1">
               Over 40 Years in Sugar Trading
@@ -90,7 +90,7 @@ export function Footer() {
             <h2 className="eyebrow text-gold mb-4">Location</h2>
             <div className="rounded-[3px] overflow-hidden border border-white/15 bg-forest">
               <iframe
-                title="Mohan Traders Location — Purani Gud Mandi, Karnal"
+                title={`Mohan Traders Location — ${BUSINESS.address.full}`}
                 src={BUSINESS.contact.mapsEmbedUrl}
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"

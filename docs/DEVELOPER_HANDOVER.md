@@ -390,7 +390,7 @@ section 16 below. They are not run by `npm test`.
   content but limits what non-JavaScript crawlers see.
 - **Prose address and business text in components.** The shared business file drives
   links, structured data, emails and many labels. Some descriptive sentences in pages
-  (for example "Purani Gud Mandi" in `HomeHero.tsx`, `Footer.tsx`, `ContactUsPage.tsx`,
+  (for example "Gur Mandi Road, Chaura Bazar" in `HomeHero.tsx`, `Footer.tsx`, `ContactUsPage.tsx`,
   `AboutUsPage.tsx`, `HomePage.tsx`) are written directly in components. Changing the
   address requires updating those files too. This was intentionally kept as copy and is
   listed under outstanding items.
