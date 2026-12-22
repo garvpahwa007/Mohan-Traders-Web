@@ -20,7 +20,41 @@ export const NAV_LINKS = [
   { label: 'Why Us', href: '/why-choose-us' },
 ] as const;
 
+/**
+ * Hero loop video. Not yet supplied: until /videos/hero-sugar-loop.mp4 is
+ * uploaded, the poster image below is shown and the video is not visible.
+ */
+export const HERO_VIDEO_SRC = '/videos/hero-sugar-loop.mp4';
+
+/** Icon names used by FeatureIcon (src/components/FeatureIcon.tsx). */
+export type FeatureIconName =
+  | 'Store'
+  | 'Factory'
+  | 'Truck'
+  | 'Package'
+  | 'GlassWater'
+  | 'Building2'
+  | 'Boxes'
+  | 'Wheat'
+  | 'Route'
+  | 'Warehouse'
+  | 'Scale'
+  | 'FileCheck'
+  | 'MessageCircle'
+  | 'Handshake'
+  | 'Target'
+  | 'MapPin'
+  | 'ClipboardCheck'
+  | 'PackageCheck';
+
 export const MEDIA_ASSETS = {
+  heroPoster: {
+    src: '/images/hero-poster.jpg',
+    alt: '',
+    objectPosition: 'object-center',
+    width: 1376,
+    height: 768,
+  },
   heroWarehouse: {
     src: '/images/hero_sugar_1797745286198.jpg',
     alt: 'Open off-white woven commercial sugar sack filled with white granulated sugar inside a wholesale warehouse in Karnal, Haryana',
@@ -65,129 +99,160 @@ export const MEDIA_ASSETS = {
   },
 } as const;
 
-export const HOME_SERVICES = [
+export const HOME_SERVICES: ReadonlyArray<{
+  id: string;
+  icon: FeatureIconName;
+  title: string;
+  description: string;
+  href: string;
+  image: (typeof MEDIA_ASSETS)[keyof typeof MEDIA_ASSETS];
+}> = [
   {
     id: 'wholesale-sugar-trading',
-    number: '01',
+    icon: 'Store',
     title: 'Wholesale Sugar Trading',
     description:
-      'Direct B2B sugar trading for wholesale buyers, distributors, and commercial traders.',
+      'Direct B2B sugar trading for wholesale buyers, distributors and commercial traders.',
     href: '/sugar-trading-supply#wholesale-sugar-trading',
     image: MEDIA_ASSETS.wholesaleSugar,
   },
   {
     id: 'bulk-sugar-supply',
-    number: '02',
+    icon: 'Factory',
     title: 'Industrial & Bulk Supply',
     description:
-      'Coordinated bulk procurement for food manufacturers, beverage units, and institutions.',
+      'Coordinated bulk procurement for food manufacturers, beverage units and institutions.',
     href: '/sugar-trading-supply#bulk-sugar-supply',
     image: MEDIA_ASSETS.bulkSupply,
   },
   {
     id: 'dispatch-logistics',
-    number: '03',
+    icon: 'Truck',
     title: 'Procurement & Logistics',
     description:
-      'Mill-based sourcing, truckload orders, and dispatch coordination through to delivery.',
+      'Mill-based sourcing, truckload orders and dispatch coordination through to delivery.',
     href: '/sugar-trading-supply#dispatch-logistics',
     image: MEDIA_ASSETS.freightLogistics,
   },
 ] as const;
 
-export const WHY_CHOOSE_BENEFITS = [
+export const WHY_CHOOSE_BENEFITS: ReadonlyArray<{
+  icon: FeatureIconName;
+  title: string;
+  description: string;
+}> = [
   {
-    number: '01',
-    title: 'Over 40 Years in Sugar',
+    icon: 'Target',
+    title: 'Dedicated Sugar Desk',
     description:
-      'Four decades of continuous participation in wholesale sugar markets from Karnal, Haryana.',
+      'We deal exclusively in sugar, so market tracking and trade execution stay focused on one commodity.',
   },
   {
-    number: '02',
-    title: 'Dedicated Commodity Focus',
-    description:
-      'We deal exclusively in sugar, keeping our market tracking and trade execution sharp.',
-  },
-  {
-    number: '03',
+    icon: 'Boxes',
     title: 'Bulk Order Capability',
     description:
-      'Structured handling for truckload purchases, industrial consumption, and institutional demand.',
+      'Structured handling for truckload purchases, industrial consumption and institutional demand.',
   },
   {
-    number: '04',
+    icon: 'Factory',
     title: 'Mill-Based Sourcing',
     description:
       'Direct coordination with sugar mills and established commercial suppliers.',
   },
   {
-    number: '05',
+    icon: 'Truck',
     title: 'Dispatch Coordination',
     description:
       'Clear scheduling and transport follow-up from loading readiness to buyer destination.',
   },
   {
-    number: '06',
+    icon: 'Handshake',
     title: 'Long-Term Relationships',
     description:
       'Plain, dependable dealings built to support repeat commercial business year after year.',
   },
+  {
+    icon: 'MapPin',
+    title: 'Karnal-Based Desk',
+    description:
+      'Our trading desk operates from Karnal, Haryana, and every enquiry gets a direct commercial reply.',
+  },
 ] as const;
 
-export const INDUSTRIES_SERVED = [
+export const INDUSTRIES_SERVED: ReadonlyArray<{
+  icon: FeatureIconName;
+  title: string;
+  description: string;
+}> = [
   {
+    icon: 'Package',
     title: 'Food Manufacturers',
     description: 'Regular bulk sugar supply aligned with production schedules.',
   },
   {
+    icon: 'GlassWater',
     title: 'Beverage Manufacturers',
     description: 'Consistent procurement coordination for bottling and processing plants.',
   },
   {
+    icon: 'Factory',
     title: 'Industrial Sugar Buyers',
     description: 'Truckload sugar orders structured for industrial operations.',
   },
   {
+    icon: 'Building2',
     title: 'Institutional Purchasers',
     description: 'Wholesale supply for large institutional procurement desks.',
   },
   {
+    icon: 'Store',
     title: 'Wholesale Sugar Buyers',
     description: 'Direct B2B trading for merchants and commercial distributors.',
   },
   {
+    icon: 'Boxes',
     title: 'Bulk Commodity Buyers',
     description: 'High-volume sugar trade coordination and dispatch follow-up.',
   },
 ] as const;
 
-export const BUSINESS_PROCESS_STEPS = [
+export const BUSINESS_PROCESS_STEPS: ReadonlyArray<{
+  step: string;
+  icon: FeatureIconName;
+  title: string;
+  description: string;
+}> = [
   {
-    step: '01',
+    step: 'requirement',
+    icon: 'MessageCircle',
     title: 'Requirement Discussion',
     description:
-      'Share your approximate quantity (MT), delivery city, and expected schedule.',
+      'Share your approximate quantity (MT), delivery city and expected schedule.',
   },
   {
-    step: '02',
+    step: 'sourcing',
+    icon: 'Warehouse',
     title: 'Mill-Based Sourcing',
     description:
       'We check current availability across our sugar mill and supplier network.',
   },
   {
-    step: '03',
+    step: 'terms',
+    icon: 'Scale',
     title: 'Commercial Terms',
     description:
-      'Clear rate discussions, loading schedule, and trade terms agreed upfront.',
+      'Clear rate discussions, loading schedule and trade terms agreed upfront.',
   },
   {
-    step: '04',
+    step: 'confirmation',
+    icon: 'FileCheck',
     title: 'Order Confirmation',
     description:
       'Documentation finalised and bulk transaction confirmed between both parties.',
   },
   {
-    step: '05',
+    step: 'dispatch',
+    icon: 'Truck',
     title: 'Dispatch & Delivery',
     description:
       'Truckload loading and transit coordination communicated until completion.',

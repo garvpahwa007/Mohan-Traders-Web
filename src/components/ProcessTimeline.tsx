@@ -1,5 +1,6 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { BUSINESS_PROCESS_STEPS } from '@/config/siteContent';
+import { FeatureIcon } from './FeatureIcon';
 import { MOTION_EASE, STAGGER_STEP } from './MotionPrimitives';
 
 export function ProcessTimeline() {
@@ -21,7 +22,7 @@ export function ProcessTimeline() {
       {/* Mobile Left Vertical Rule */}
       <div
         aria-hidden="true"
-        className="lg:hidden absolute left-[11px] top-2 bottom-2 w-[1px] bg-border overflow-hidden"
+        className="lg:hidden absolute left-[17px] top-2 bottom-2 w-[1px] bg-border overflow-hidden"
       >
         <motion.div
           initial={prefersReduced ? { scaleY: 1 } : { scaleY: 0 }}
@@ -44,14 +45,11 @@ export function ProcessTimeline() {
               delay: prefersReduced ? 0 : 0.08 + idx * (STAGGER_STEP * 1.25),
               ease: MOTION_EASE,
             }}
-            className="relative pl-9 lg:pl-0"
+            className="relative pl-14 lg:pl-0"
           >
-            <span className="lg:hidden absolute left-0 top-1 flex items-center justify-center w-6 h-6 bg-white border border-gold text-[10px] font-bold text-forest-dark tabular-nums">
-              {item.step}
+            <span className="absolute left-0 top-0 lg:static flex items-center justify-center w-9 h-9 lg:mb-5 rounded-[3px] bg-white border border-gold text-forest-natural">
+              <FeatureIcon name={item.icon} className="w-4.5 h-4.5" />
             </span>
-            <p className="hidden lg:block font-heading text-sm font-bold text-gold-text tracking-[0.08em] mb-3 tabular-nums">
-              {item.step}
-            </p>
             <h3 className="font-heading text-[16.5px] font-bold text-forest-dark">
               {item.title}
             </h3>

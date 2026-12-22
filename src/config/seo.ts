@@ -32,7 +32,7 @@ export const PAGE_SEO: Record<string, RouteSeoMeta> = {
     prerenderSubheading:
       'Sugar wholesalers in Karnal, Haryana — wholesale trading, bulk sugar procurement, and institutional supply.',
     prerenderParagraphs: [
-      'Mohan Traders is an established B2B sugar trading house operating from Purani Gud Mandi, Karnal, Haryana, with over 40 years of continuous participation in wholesale sugar markets.',
+      'Mohan Traders is an established B2B sugar trading house operating from Karnal, Haryana, with over 40 years of continuous participation in wholesale sugar markets.',
       'As bulk sugar suppliers in Haryana and sugar traders in North India, we focus exclusively on wholesale sugar trading, industrial sugar supply, institutional procurement, and coordinated truckload dispatch.',
     ],
     prerenderLinks: [
@@ -56,7 +56,7 @@ export const PAGE_SEO: Record<string, RouteSeoMeta> = {
     breadcrumbName: 'About Us',
     prerenderHeading: 'Over Four Decades in Sugar Trading',
     prerenderSubheading:
-      'Established sugar traders in North India based at Purani Gud Mandi, Karnal, Haryana.',
+      'Established sugar traders in North India based in Karnal, Haryana.',
     prerenderParagraphs: [
       'Mohan Traders specialises exclusively in wholesale sugar trading, bulk sugar procurement, and institutional sugar supply from Karnal, Haryana.',
       'Our commercial role connects sugar mills and wholesale suppliers with industrial buyers, food and beverage manufacturers, and commercial traders across straightforward trade terms.',

@@ -293,6 +293,11 @@ Other rules:
 - Favicons and the social sharing image are in `public/`. `SOCIAL_IMAGE` in
   `shared/business.ts` holds its path, size and alt text.
 - Vite copies `public/` into `dist/` automatically. No custom copy plugin is used.
+- Hero video drop-in: `public/videos/hero-sugar-loop.mp4` (not in the repo yet). `HERO_VIDEO_SRC`
+  in `siteContent.ts` points to it. `HomeHero.tsx` mounts the `<video>` only when the user does
+  not prefer reduced motion, and shows it only after `onPlaying`. A missing file leaves the poster
+  (`MEDIA_ASSETS.heroPoster`, `public/images/hero-poster.jpg`) in place. The missing `.mp4` returns
+  a plain 404 from the server, never HTML.
 - Phase 5 will address image compression and WebP/AVIF. Nothing has been converted yet.
 - `test/assets.test.ts` checks that every referenced image exists and that the favicon set is present.
 
@@ -351,6 +356,24 @@ section 16 below. They are not run by `npm test`.
   Cloudflare (Turnstile), if enabled.
 - Single process. Rate limit and duplicate guard are in memory (section 13).
 - HTTPS is required in production (`SITE_URL` must start with `https://`).
+
+### 12.1 Vercel (serverless)
+
+- `vercel.json` builds with `npm run build` (`npm ci` install), serves static files from `dist/`,
+  and sends `/api/*`, `/robots.txt`, `/sitemap.xml` and every other non-file path to the function
+  `api/index.ts`. Page paths go to the function, not to a plain `index.html`, so per-route SEO
+  still reaches direct loads.
+- `api/index.ts` builds the Express app once per instance with `createApp({ root })` from
+  `server.ts`. `createApp` does not call `listen()`. `npm run dev` and `npm start` still start
+  the server, because `server.ts` starts only when it is the entry point.
+- Set these in the Vercel dashboard (Production): `SITE_URL` (https), `TRUST_PROXY=1`, email
+  provider variables (Resend or SMTP), and Turnstile keys if enabled. Never use the `VITE_` prefix
+  for secrets.
+- Rate limits and the duplicate guard are in memory per function instance. On Vercel they reset
+  when an instance is recycled and are not shared across instances. Treat them as best-effort
+  spam reduction, not a hard limit.
+- After deploy, check `https://<site>/api/config` returns JSON, and that `/api/enquiry` returns
+  JSON for an invalid body. `test/vercel-app.test.ts` covers the routing rules locally.
 
 ---
 

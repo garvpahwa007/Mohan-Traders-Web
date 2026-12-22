@@ -16,6 +16,7 @@ import { trackPageView } from '@/lib/analytics';
 import { EnquiryModalProvider } from '@/components/EnquiryModalContext';
 import { EnquiryModal } from '@/components/EnquiryModal';
 import { Header } from '@/components/Header';
+import { ScrollProgress } from '@/components/ScrollProgress';
 import { Footer } from '@/components/Footer';
 import { WhatsAppWidget } from '@/components/WhatsAppWidget';
 import { BackToTopButton } from '@/components/BackToTopButton';
@@ -138,6 +139,7 @@ export default function App() {
             >
               Skip to main content
             </a>
+            <ScrollProgress />
             <Header />
             <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
               <AnimatedRoutes />

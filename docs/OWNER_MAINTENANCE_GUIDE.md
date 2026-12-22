@@ -105,16 +105,20 @@ is example se mat badlein.
 - **Property:** `FULL_ADDRESS` (puri address), `ADDRESS` (line1, city, state, country)
 - **Example:** `const FULL_ADDRESS = 'Sample Market, Sample City, Sample State, India';`
 - **Kya badlein:** Dono jagah (`FULL_ADDRESS` aur `ADDRESS`) ek saath badlein.
-- **Kya na badlein:** **Dhyan do:** address ka kuch hissa pages ke text mein seedha likha hai, isliye yeh jagah bhi badlein:
-  - `src/components/HomeHero.tsx` (line ~95)
+- **Address kahan dikhta hai:** Header aur top bar par address **nahi** hai (sirf phone aur WhatsApp). Hero (homepage ka upar wala hissa) mein bhi address nahi hai, sirf "Karnal, Haryana". Puri address sirf **Footer** aur **Contact Us** page par dikhti hai.
+- **Kya na badlein:** Address ka kuch hissa pages ke text mein seedha likha hai, isliye yeh jagah bhi badlein:
   - `src/components/Footer.tsx` (line ~21 aur ~93, map ka title)
   - `src/pages/ContactUsPage.tsx` (line ~131 aur ~139)
-  - `src/pages/AboutUsPage.tsx` (line ~42 aur ~55)
-  - `src/pages/HomePage.tsx` (line ~48)
-  - `src/config/seo.ts` (description mein address)
-  
+  - `src/config/seo.ts` (Contact page ka description, aur "Purani Gud Mandi" wale kuch jagah)
+
   Yeh kaam developer se karwana behtar hai. Agar aap khud karein, toh `Ctrl+F` se "Purani Gud Mandi" search karke sab jagah badlein.
-- **Verify:** Map (contact page) naye address par dikhe. Footer, contact page aur homepage text sab match karein.
+- **Verify:** Map (contact page) naye address par dikhe. Footer aur contact page par address match karein.
+
+#### A6a. Hero video aur poster (homepage ka upar wala video)
+- **Video file:** `public/videos/hero-sugar-loop.mp4` (chhoti, muted loop video, ~10–15 sec, H.264 mp4). Is naam se upload karein, code badalne ki zarurat nahi.
+- **Poster (video load hone se pehle dikhne wali photo):** `public/images/hero-poster.jpg`.
+- **Video nahi hai to:** Poster photo hi dikhti hai, layout nahi hilta. Video ki file missing hone par website kharab nahi hoti.
+- **Verify:** Homepage khol kar 2–3 second mein video chalni chahiye. Mobile par bhi check karein.
 - **Rebuild/redeploy:** Haan.
 - **Risk:** High
 

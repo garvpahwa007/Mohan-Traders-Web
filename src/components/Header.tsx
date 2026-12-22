@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { MapPin, Mail, Phone, X } from 'lucide-react';
+import { Phone, X } from 'lucide-react';
 import { NAV_LINKS } from '@/config/siteContent';
 import { BUSINESS } from '@shared/business';
 import { buildWhatsAppUrl } from '@shared/business';
@@ -96,50 +96,17 @@ export function Header() {
 
   return (
     <>
-      {/* Quiet Corporate Utility Bar */}
-      <aside aria-label="Business contact details" className="hidden sm:block bg-forest-dark text-white/80 text-[12.5px] border-b border-white/10">
-        <div className="container-site px-5 sm:px-6 lg:px-8 h-9 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-1.5 whitespace-nowrap">
-            <MapPin className="w-3.5 h-3.5 text-gold shrink-0" strokeWidth={1.75} aria-hidden="true" />
-            <span>{BUSINESS.address.short}</span>
-          </div>
-
-          <div className="flex items-center gap-4 shrink-0">
-            <a
-              href={BUSINESS.contact.emailHref}
-              onClick={() => trackEvent('email_click', { placement: 'header_bar' })}
-              className="inline-flex items-center gap-1.5 hover:text-white transition-colors whitespace-nowrap"
-            >
-              <Mail className="w-3.5 h-3.5 text-gold shrink-0" strokeWidth={1.75} aria-hidden="true" />
-              <span>{BUSINESS.contact.email}</span>
-            </a>
-            <span className="text-white/25" aria-hidden="true">|</span>
-            <a
-              href={BUSINESS.contact.primaryPhoneHref}
-              onClick={() =>
-                trackEvent('phone_click', { placement: 'header_bar', line: 'primary' })
-              }
-              className="inline-flex items-center gap-1.5 font-medium text-white hover:text-gold transition-colors whitespace-nowrap tabular-nums"
-            >
-              <Phone className="w-3.5 h-3.5 text-gold shrink-0" strokeWidth={1.75} aria-hidden="true" />
-              <span>{BUSINESS.contact.primaryPhoneDisplay}</span>
-            </a>
-          </div>
-        </div>
-      </aside>
-
       {/* Main Sticky Header */}
       <header
-        className={`sticky top-0 z-40 w-full bg-white border-b border-border transition-shadow duration-200 ${
-          scrolled ? 'shadow-[0_4px_20px_-10px_rgba(9,42,33,0.12)]' : 'shadow-none'
+        className={`sticky top-0 z-40 w-full border-b transition-[background-color,box-shadow,border-color] duration-300 ${
+          scrolled
+            ? 'bg-white/95 backdrop-blur-xl border-border shadow-[0_8px_24px_-14px_rgba(9,42,33,0.22)]'
+            : 'bg-white/70 backdrop-blur-md border-transparent shadow-none'
         }`}
       >
-        <div
-          className={`container-site px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 lg:gap-8 transition-[height] duration-200 ${
-            scrolled ? 'h-[62px]' : 'h-[64px] sm:h-[74px]'
-          }`}
-        >
-          <BrandLogo compact={scrolled} />
+        {/* Fixed height: the header never changes size on scroll, so no layout shift. */}
+        <div className="container-site h-[64px] sm:h-[72px] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 lg:gap-8">
+          <BrandLogo compact />
 
           <nav
             aria-label="Primary Navigation"
@@ -178,13 +145,25 @@ export function Header() {
             })}
           </nav>
 
-          <div className="flex items-center gap-3 shrink-0">
-            <Link
-              to="/contact-us"
-              className="btn-motion hidden lg:inline-flex items-center justify-center rounded-[3px] bg-forest px-5 py-2.5 text-[13.5px] font-semibold text-white hover:bg-forest-dark whitespace-nowrap shrink-0"
+          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+            <a
+              href={BUSINESS.contact.primaryPhoneHref}
+              onClick={() => trackEvent('phone_click', { placement: 'header', line: 'primary' })}
+              aria-label={`Call ${BUSINESS.contact.primaryPhoneDisplay}`}
+              className="hidden md:inline-flex items-center gap-1.5 min-h-[44px] px-2 text-[14px] font-semibold text-forest-dark hover:text-forest whitespace-nowrap tabular-nums"
             >
-              Contact Us
-            </Link>
+              <Phone className="w-4 h-4 text-gold-text shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <span>{BUSINESS.contact.primaryPhoneDisplay}</span>
+            </a>
+            <a
+              href={buildWhatsAppUrl()}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => trackEvent('whatsapp_click', { placement: 'header' })}
+              className="btn-motion hidden md:inline-flex items-center justify-center min-h-[44px] rounded-[3px] bg-forest px-4 py-2 text-[13.5px] font-semibold text-white hover:bg-forest-dark whitespace-nowrap shrink-0"
+            >
+              WhatsApp Us
+            </a>
 
             <button
               ref={menuButtonRef}

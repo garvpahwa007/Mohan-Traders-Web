@@ -117,10 +117,9 @@ function validateStartupEnvironment(distPath: string): void {
   }
 
   if (fatal.length > 0) {
-    for (const message of fatal) {
-      console.error(`[Startup] ${message}`);
-    }
-    process.exit(1);
+    // Thrown rather than exiting so the same code works in a serverless import.
+    // The entry point below logs the message and exits with code 1.
+    throw new Error(fatal.map((message) => `[Startup] ${message}`).join('\n'));
   }
 
   // Enquiry email and Turnstile diagnostics are logged by createEnquiryHandler at startup.
@@ -255,20 +254,21 @@ function injectRouteSeo(
   return { html, statusCode: isNotFound ? 404 : 200 };
 }
 
-async function createServer() {
-  if (process.argv.includes('--production')) {
-    process.env.NODE_ENV = 'production';
-  }
+export interface CreateAppOptions {
+  /** Folder that holds dist/, public/ and index.html. Defaults to this file's folder. */
+  root?: string;
+}
+
+/**
+ * Builds the Express application used by `npm run dev`, `npm start` and the
+ * Vercel serverless entry (api/index.ts). It does not listen on a port.
+ */
+export async function createApp(options: CreateAppOptions = {}) {
   const app = express();
   const isProd = isProductionMode();
-  const port = Number(process.env.PORT || 3000);
-  const publicDir = path.resolve(__dirname, 'public');
-  const distPath = path.resolve(__dirname, 'dist');
-
-  if (!Number.isInteger(port) || port < 1 || port > 65535) {
-    console.error(`[Startup] PORT must be a number between 1 and 65535 (got "${process.env.PORT}").`);
-    process.exit(1);
-  }
+  const root = options.root ?? __dirname;
+  const publicDir = path.resolve(root, 'public');
+  const distPath = path.resolve(root, 'dist');
 
   validateStartupEnvironment(distPath);
 
@@ -361,7 +361,11 @@ async function createServer() {
   }
 
   if (!isProd) {
-    const { createServer: createViteServer } = await import('vite');
+    // Variable specifier keeps the dev-only dependency out of serverless bundles.
+    const viteModuleName = 'vite';
+    const { createServer: createViteServer } = (await import(
+      /* @vite-ignore */ viteModuleName
+    )) as typeof import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'custom',
@@ -374,7 +378,7 @@ async function createServer() {
         return;
       }
       try {
-        const indexPath = path.resolve(__dirname, 'index.html');
+        const indexPath = path.resolve(root, 'index.html');
         const rawTemplate = fs.readFileSync(indexPath, 'utf-8');
         const transformed = await vite.transformIndexHtml(req.originalUrl, rawTemplate);
         const { html, statusCode } = injectRouteSeo(
@@ -416,6 +420,12 @@ async function createServer() {
       );
 
       app.get('*', (req: Request, res: Response) => {
+        // A missing file (for example the hero video before it is uploaded) must
+        // get a 404, not the HTML shell, or media elements receive HTML instead.
+        if (path.posix.extname(req.path) !== '') {
+          res.status(404).type('text/plain').send('Not found');
+          return;
+        }
         if (!cachedTemplate) {
           res.status(404).end();
           return;
@@ -433,6 +443,21 @@ async function createServer() {
     }
   }
 
+  return app;
+}
+
+async function startServer() {
+  if (process.argv.includes('--production')) {
+    process.env.NODE_ENV = 'production';
+  }
+  const port = Number(process.env.PORT || 3000);
+  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    console.error(`[Startup] PORT must be a number between 1 and 65535 (got "${process.env.PORT}").`);
+    process.exit(1);
+  }
+
+  const app = await createApp();
+  const isProd = isProductionMode();
   app.listen(port, '0.0.0.0', () => {
     console.log(
       `Mohan Traders server listening on port ${port} (${isProd ? 'production' : 'development'} mode)`
@@ -440,7 +465,14 @@ async function createServer() {
   });
 }
 
-createServer().catch((err) => {
-  console.error('Failed to start server:', err);
-  process.exit(1);
-});
+// Listen only when this file is run directly (npm run dev, npm start).
+// Serverless hosting imports createApp() from api/index.ts and never listens.
+const isEntryPoint =
+  process.argv[1] !== undefined && path.resolve(process.argv[1]) === __filename;
+
+if (isEntryPoint) {
+  startServer().catch((err: unknown) => {
+    console.error('Failed to start server:', err instanceof Error ? err.message : err);
+    process.exit(1);
+  });
+}

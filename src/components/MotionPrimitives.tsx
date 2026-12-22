@@ -84,6 +84,50 @@ export function ImageReveal({ children, delay = 0, className = '' }: RevealProps
   );
 }
 
+/**
+ * Staggered fade-up for a group of cards. Children must use StaggerItem.
+ * Animates opacity and transform only, so it causes no layout shift.
+ */
+export function StaggerGroup({ children, className = '' }: { children: ReactNode; className?: string }) {
+  const prefersReduced = useReducedMotion();
+
+  if (prefersReduced) {
+    return <div className={className}>{children}</div>;
+  }
+
+  return (
+    <motion.div
+      className={className}
+      initial="hidden"
+      whileInView="show"
+      viewport={{ once: true, amount: 0.15 }}
+      variants={{ hidden: {}, show: { transition: { staggerChildren: 0.09 } } }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+export function StaggerItem({ children, className = '' }: { children: ReactNode; className?: string }) {
+  const prefersReduced = useReducedMotion();
+
+  if (prefersReduced) {
+    return <div className={className}>{children}</div>;
+  }
+
+  return (
+    <motion.div
+      className={className}
+      variants={{
+        hidden: { opacity: 0, y: 18 },
+        show: { opacity: 1, y: 0, transition: { duration: 0.55, ease: MOTION_EASE } },
+      }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
 export function CountUpNumber({
   target,
   suffix = '+',
