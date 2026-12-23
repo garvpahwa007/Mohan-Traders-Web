@@ -37,8 +37,8 @@ export function BrandLogo({ variant = 'dark', compact = false }: BrandLogoProps)
         </span>
         <span
           className={`font-medium uppercase tracking-[0.14em] whitespace-nowrap ${
-            compact ? 'text-[9px]' : 'text-[10px]'
-          } ${isLight ? 'text-gold-light' : 'text-gold'}`}
+            compact ? 'text-[10px]' : 'text-[11px]'
+          } ${isLight ? 'text-gold-light' : 'text-gold-text'}`}
         >
           Sugar Trading &amp; Supply
         </span>

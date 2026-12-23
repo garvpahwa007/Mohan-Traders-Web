@@ -174,7 +174,7 @@ export function SugarTradingSupplyPage() {
                   <StaggerGroup className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
                     {block.highlights.map((h) => (
                       <StaggerItem key={h.label} className="h-full">
-                        <div className="flex h-full flex-col gap-3 rounded-[3px] border border-border bg-white p-4 transition duration-300 motion-safe:hover:-translate-y-0.5 hover:border-gold">
+                        <div className="flex h-full flex-col gap-3 rounded-[3px] border border-border bg-white p-4 transition-all duration-300 motion-safe:hover:-translate-y-1 hover:border-gold-metal/60 hover:shadow-xl hover:shadow-forest-dark/10">
                           <span className="inline-flex h-9 w-9 items-center justify-center rounded-[3px] bg-ivory text-forest-natural">
                             <FeatureIcon name={h.icon} className="w-4 h-4" />
                           </span>

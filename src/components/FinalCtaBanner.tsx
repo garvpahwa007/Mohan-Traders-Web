@@ -34,7 +34,7 @@ export function FinalCtaBanner() {
                   triggerElement: e.currentTarget,
                 });
               }}
-              className="btn-motion group w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2 rounded-[3px] bg-gold px-6 py-3.5 text-[14.5px] font-semibold text-forest-dark hover:bg-gold-light whitespace-nowrap"
+              className="btn-motion group w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2 rounded-[3px] bg-gradient-to-r from-[#D4AF37] to-[#C59A45] px-6 py-3.5 text-[14.5px] font-bold text-forest-dark shadow-lg shadow-black/20 hover:brightness-110 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-bright focus-visible:ring-offset-2 focus-visible:ring-offset-forest-dark"
             >
               <span>Enquire for Bulk Rates</span>
               <ArrowUpRight className="w-4 h-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
