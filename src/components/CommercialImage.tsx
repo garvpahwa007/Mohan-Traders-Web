@@ -22,6 +22,9 @@ export function CommercialImage({
   width,
   height,
 }: CommercialImageProps) {
+  // Two-stage fail-safe: if an AVIF/WebP source fails, drop the modern sources and
+  // retry the original JPEG. Only if the JPEG also fails show the styled fallback.
+  const [sourcesFailed, setSourcesFailed] = useState(false);
   const [failed, setFailed] = useState(false);
 
   if (failed) {
@@ -51,8 +54,8 @@ export function CommercialImage({
 
   return (
     <picture className="block w-full h-full">
-      {isJpeg && <source type="image/avif" srcSet={srcSetFor('avif')} sizes="100vw" />}
-      {isJpeg && <source type="image/webp" srcSet={srcSetFor('webp')} sizes="100vw" />}
+      {isJpeg && !sourcesFailed && <source type="image/avif" srcSet={srcSetFor('avif')} sizes="100vw" />}
+      {isJpeg && !sourcesFailed && <source type="image/webp" srcSet={srcSetFor('webp')} sizes="100vw" />}
       <img
         src={src}
         alt={alt}
@@ -62,7 +65,13 @@ export function CommercialImage({
         decoding="async"
         fetchPriority={priority ? 'high' : 'auto'}
         referrerPolicy="no-referrer"
-        onError={() => setFailed(true)}
+        onError={() => {
+          if (isJpeg && !sourcesFailed) {
+            setSourcesFailed(true);
+          } else {
+            setFailed(true);
+          }
+        }}
         className={className}
       />
     </picture>

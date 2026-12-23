@@ -32,6 +32,15 @@ describe('image and favicon references', () => {
     }
   });
 
+  test('every MEDIA_ASSETS image has its -1200 WebP and AVIF variants (used by <picture> srcset)', () => {
+    for (const [key, asset] of Object.entries(MEDIA_ASSETS)) {
+      const base = publicFile(asset.src).replace(/\.jpg$/, '');
+      for (const ext of ['webp', 'avif']) {
+        assert.ok(existsSync(`${base}-1200.${ext}`), `${key}: ${path.basename(base)}-1200.${ext} is missing`);
+      }
+    }
+  });
+
   test('no code or document still points at the old src/assets location', () => {
     const scan = [
       path.join(root, 'index.html'),

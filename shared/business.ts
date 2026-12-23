@@ -90,10 +90,10 @@ export const BUSINESS = {
 
 /** Social-sharing image metadata (served from public/). */
 export const SOCIAL_IMAGE = {
-  path: '/og-mohan-traders.jpg',
+  path: '/images/og-image.jpg',
   width: 1200,
   height: 630,
-  alt: 'Mohan Traders — Wholesale sugar sack inside a Karnal commercial warehouse',
+  alt: 'Mohan Traders logo: navy MT monogram with a gold swoosh',
 } as const;
 
 // ---------------------------------------------------------------------------
