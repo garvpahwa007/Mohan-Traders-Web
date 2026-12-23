@@ -47,19 +47,19 @@ const EnquiryModal = lazy(() =>
   import('@/components/EnquiryModal').then((m) => ({ default: m.EnquiryModal }))
 );
 
-/** Reserves the main area while a route chunk loads, so the footer does not jump. */
+/**
+ * Reserves the main area while a route chunk loads: a banner block sized like
+ * the sub-page hero and a content block below it, so the footer stays put.
+ */
 function RouteFallback() {
   return (
-    <div
-      role="status"
-      aria-live="polite"
-      className="min-h-[70vh] flex items-center justify-center"
-    >
+    <div role="status" aria-live="polite" className="flex flex-col">
       <span className="sr-only">Loading page</span>
-      <span
+      <div
         aria-hidden="true"
-        className="h-8 w-8 rounded-full border-2 border-forest/20 border-t-forest animate-spin motion-reduce:animate-none"
+        className="min-h-[260px] sm:min-h-[320px] bg-forest-dark border-b border-white/10 motion-safe:animate-pulse"
       />
+      <div aria-hidden="true" className="min-h-[600px] w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12" />
     </div>
   );
 }
